@@ -1,72 +1,99 @@
-# ✂️ قیچی (Gheychi) — Barber Booking & Management Platform
+<div align="center">
+  <img src="public/icon.svg" alt="Gheychi logo" width="80" height="80" />
 
-Development MVP for **Gheychi (قیچی)** — a Persian-first RTL website, SQLite-backed API,
-admin workflows, and a Kotlin Android app. This is not production-complete: payment-provider
-integration, production deployment/auth hardening, and some web/Android feature parity remain outstanding.
+  # قیچی · Gheychi
 
-## Design system — «tonic & brass»
+  **A Persian-first barber booking and salon management platform.**
 
-| Token | Light | Dark |
-|---|---|---|
-| Background | porcelain `#F3F4F2` | green-black `#121A16` |
-| Primary | tonic green `#22503F` | brass `#D9A54C` |
-| Accent | brass `#C8933F` | brass `#D9A54C` |
-| Display type | Markazi Text (Persian Naskh serif) | ← |
-| UI type | Vazirmatn | ← |
+  Right-to-left web experience · Booking and operations dashboard · Kotlin Android client
 
-Fonts are self-hosted via `next/font` — zero runtime requests, zero CLS.
-Theme toggle persists to `localStorage` with a no-flash inline init script.
+  [Repository](https://github.com/Rzaphlvan/Gheychi) · [Report a bug](https://github.com/Rzaphlvan/Gheychi/issues)
+</div>
 
-## Run on Windows
+---
 
-1. Double-click **`web-api.bat`**. It installs the web dependencies on first run, then starts the website and REST API at `http://localhost:3100` plus the WebSocket service at `ws://localhost:8787`.
-2. To build and install Android, connect a USB-debugging phone or start an emulator, then double-click **`android-build-run.bat`**. It builds the debug APK, installs and launches the app, and configures the development API address/USB forwarding for the connected target.
+> **Project status:** Development MVP. The app builds locally; production hosting, persistent production storage, payment integration, and security hardening are not configured. Do not use this demo for real customer data or payments.
 
-Keep the web/API window open while using Android. Requires Node.js 22.5+, JDK 17, Android SDK/Platform-Tools and a device/emulator. You may also run `npm ci`, `npm run dev`, and `npm run ws` manually from this folder.
+## What’s inside
 
-## SEO
+- **Persian-first web app** built with Next.js App Router, React, TypeScript, and Tailwind CSS, with RTL layout and light/dark themes.
+- **Salon operations dashboard** for bookings, staff, services, branches, schedules, customers, reports, and finance workflows.
+- **REST API** for authentication, catalog, availability, bookings, scheduling, and management operations.
+- **Kotlin Android app** built with Jetpack Compose. The project includes REST, WebSocket, and gRPC client code; backend parity and end-to-end production behavior are not complete.
+- **Demo SQLite data** initialized locally for development. The database file is intentionally excluded from Git.
 
-- Semantic RTL HTML, single `h1`, labeled landmarks
-- `sitemap.xml`, `robots.txt`, `manifest.webmanifest`, SVG icon
-- Full metadata: OG + Twitter cards, canonical, fa_IR locale, keywords
-- JSON-LD (Organization + SoftwareApplication with ratings)
-- `theme-color` for both color schemes, `prefers-reduced-motion` respected
+## Tech stack
 
-## Structure
+| Area | Technologies |
+| --- | --- |
+| Web | Next.js 14, React 18, TypeScript, Tailwind CSS |
+| API and local database | Next.js Route Handlers, Node.js 22.5+, built-in SQLite |
+| Realtime demo service | Node.js, `ws` |
+| Android | Kotlin, Jetpack Compose, Retrofit, OkHttp, gRPC |
 
-```
-src/
-├── app/
-│   ├── page.tsx               # Landing: ticket hero, service menu, price board
-│   ├── sitemap.ts / robots.ts / manifest.ts
-│   ├── api/v1/                # REST API for the Android app (catalog, bookings)
-│   └── admin/(panel)/         # 15-page dashboard (bookings, staff, reports, …)
-├── components/
-│   ├── ui/                    # button, card, badge, table, dialog, …
-│   ├── admin/                 # AdminSidebar, RevenueBars, BookingStatusActions, …
-│   └── ThemeToggle.tsx        # dark/light switcher
-└── lib/                       # types, utils (fa digits, Jalali dates), mock data
-server/ws-server.mjs           # WebSocket realtime server (npm run ws)
-android/                       # Kotlin + Compose app (see android/README.md)
+## Run locally
+
+### Web app and API
+
+Requirements: Node.js **22.5 or newer** and npm.
+
+```bash
+npm ci
+npm run dev
 ```
 
-## Demo backend
+Open [http://localhost:3100](http://localhost:3100). The API is served by the same Next.js process under `/api/v1/`.
 
-Requires Node.js **22.5 or newer** (uses Node's built-in SQLite). In development, the database
-is created at `data/gheychi.sqlite` and initialized with demo accounts/data. Sign in with a phone
-number, email, or username. Seeded phone accounts `09120000001`–`09120000006` (super-admin:
-`09000000001`) use the configured `GHEYCHI_DEMO_PASSWORD` or default `GheychiDemo!1404`.
-Development-only shortcuts are `admin/admin`, `user/user`, and `barber/barber`; these aliases are
-not enabled in production. Do not use demo credentials or the local SQLite setup for production.
+On Windows, `web-api.bat` starts the web/API app and the WebSocket service together. Otherwise, start the WebSocket service in a second terminal:
 
-## Android (Kotlin)
+```bash
+npm run ws
+```
 
-`android/` is a complete Kotlin + Jetpack Compose project (MVVM, Material3)
-consuming the platform over **three protocols** behind one repository:
+The demo WebSocket service listens on `ws://localhost:8787` by default.
 
-- **REST** — Retrofit (`api/v1/*`) for load + mutations
-- **WebSocket** — OkHttp WS with auto-reconnect for live booking events
-- **gRPC** — grpc-kotlin coroutine stubs from `gheychi.proto` (streaming feed)
+### Demo accounts
 
-Build with Android Studio or `./gradlew :app:assembleDebug`. Details in
-`android/README.md`.
+Demo accounts are created only outside production. For local development, the seeded accounts use the password configured in `GHEYCHI_DEMO_PASSWORD`; if unset, the source has a development default. Change it before sharing a local demo. Short aliases such as `admin/admin` are development-only and are not enabled in production.
+
+The local SQLite database is created at `data/gheychi.sqlite`. Set `GHEYCHI_DB_PATH` to use a different local path. **Do not commit database files, demo credentials, or production secrets.**
+
+### Android app
+
+Open `android/` in Android Studio with JDK 17 and an Android SDK installed, or run:
+
+```bash
+cd android
+./gradlew :app:assembleDebug
+```
+
+By default the Android client points to local development endpoints. Follow [the Android README](android/README.md) for emulator/device networking and build details. Plain HTTP/WebSocket and the demo endpoints are for local development only.
+
+## GitHub Pages and production hosting
+
+GitHub Pages serves static files; it does **not** run this project's Next.js API routes, SQLite database, or standalone WebSocket server. A static Pages export would therefore not provide a working booking/admin app.
+
+To run the full application, deploy the web/API server to a Node.js host and configure durable database storage. Deploy the WebSocket service separately if the Android client needs it. The current SQLite-backed demo is not production-ready, and free hosting filesystems may be temporary. No production deployment is configured yet.
+
+GitHub access for this repository uses SSH. **Never put a GitHub personal access token, SSH private key, or other secret in this README or in source control.**
+
+## Repository layout
+
+```text
+src/app/                 Next.js pages, admin dashboard, and REST API routes
+src/components/           Shared web and admin UI components
+src/lib/                  Platform data, types, and helpers
+server/ws-server.mjs      Development WebSocket demo server
+android/                  Kotlin + Jetpack Compose client
+public/                   Icons and image assets
+```
+
+## Scope and security notes
+
+- This project is a salon booking/management app. It does **not** currently implement blockchain, wallets, smart contracts, or other Web3 functionality.
+- Authentication, deployment configuration, database operations, and payment flows need a production security review before real-world use.
+- Do not put API keys, passwords, customer records, SQLite files, Android local SDK settings, or SSH private keys in GitHub.
+
+## Contributing
+
+Issues and pull requests are welcome. Please avoid including credentials, personal data, generated build output, or database files in contributions.
