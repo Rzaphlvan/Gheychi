@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Gheychi" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#22503F</item>
+        <item name="android:windowBackground">#F3F4F2</item>
+    </style>
+</resources>

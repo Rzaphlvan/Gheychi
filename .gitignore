@@ -1,0 +1,23 @@
+node_modules/
+.next/
+data/*.sqlite
+data/*.sqlite-shm
+data/*.sqlite-wal
+out/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+!.env.example
+
+# Local machine and generated Android files
+android/local.properties
+android/.gradle/
+android/.kotlin/
+android/.idea/
+android/build/
+android/app/build/
+android/maven-offline/
+android/*.log
+android/loop*.log
+*.log
+nul

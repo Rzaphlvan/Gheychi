@@ -1,0 +1,165 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* ── قیچی · "tonic & brass" palette ────────────────────────────
+     Light: porcelain paper · tonic-green ink · brass accent
+     Dark : green-black leather · sage cards · lit brass            */
+
+  :root {
+    --background: 135 8% 95%;
+    --foreground: 160 22% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 160 22% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 160 22% 10%;
+    --primary: 160 40% 22%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 140 10% 90%;
+    --secondary-foreground: 160 20% 16%;
+    --muted: 140 8% 91%;
+    --muted-foreground: 150 6% 38%;
+    --accent: 38 52% 88%;
+    --accent-foreground: 32 40% 18%;
+    --destructive: 356 62% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 140 8% 86%;
+    --input: 140 8% 82%;
+    --ring: 160 36% 30%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 160 14% 8%;
+    --foreground: 140 10% 92%;
+    --card: 158 12% 12%;
+    --card-foreground: 140 10% 92%;
+    --popover: 158 12% 12%;
+    --popover-foreground: 140 10% 92%;
+    --primary: 38 62% 58%;
+    --primary-foreground: 160 20% 8%;
+    --secondary: 155 10% 18%;
+    --secondary-foreground: 140 10% 88%;
+    --muted: 155 10% 17%;
+    --muted-foreground: 145 6% 62%;
+    --accent: 38 40% 22%;
+    --accent-foreground: 38 65% 78%;
+    --destructive: 356 60% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 155 8% 21%;
+    --input: 155 8% 25%;
+    --ring: 38 55% 55%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "ss01";
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: #d9a54c66;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .text-balance { text-wrap: balance; }
+
+  /* Persian type rhythm */
+  .fa-body { line-height: 1.95; }
+  .fa-display { line-height: 1.55; }
+
+  /* Admin screens had 8–11px utility text, which is too small for Persian reading. */
+  .admin-content [class~="text-[7px]"],
+  .admin-content [class~="text-[8px]"],
+  .admin-content [class~="text-[9px]"],
+  .admin-content [class~="text-[10px]"],
+  .admin-content [class~="text-[11px]"] {
+    font-size: 0.8125rem !important;
+    line-height: 1.75 !important;
+  }
+  .admin-content h1 { font-size: clamp(1.375rem, 2vw, 1.625rem); line-height: 1.5; }
+  .admin-content h2 { font-size: max(1.125rem, 1em); line-height: 1.6; }
+
+  /* surfaces */
+  .surface-hero {
+    background-image:
+      radial-gradient(110% 130% at 88% 0%, hsl(var(--accent) / 0.5) 0%, transparent 52%),
+      linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background)) 100%);
+  }
+  .dark .surface-hero {
+    background-image:
+      radial-gradient(110% 130% at 88% 0%, hsl(38 60% 58% / 0.14) 0%, transparent 52%),
+      linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background)) 100%);
+  }
+  .surface-ink {
+    background-image: linear-gradient(180deg, #1b3229 0%, #14211c 100%);
+    color: #eef2ef;
+  }
+  .dark .surface-ink {
+    background-image: linear-gradient(180deg, #101713 0%, #0c120f 100%);
+    border-color: hsl(var(--border));
+  }
+
+  /* barber-pole stripe (used once, as a divider) */
+  .pole-stripe {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #c8933f 0 10px,
+      #c8933f 10px,
+      transparent 10px,
+      transparent 20px,
+      #22503f 20px,
+      #22503f 30px,
+      transparent 30px,
+      transparent 40px
+    );
+    opacity: 0.35;
+  }
+
+  /* appointment ticket: perforated edge */
+  .ticket-edge {
+    --p: 9px;
+    -webkit-mask:
+      radial-gradient(circle var(--p) at 0 50%, transparent 98%, #000) 0 / 100% 34px,
+      radial-gradient(circle var(--p) at 100% 50%, transparent 98%, #000) 0 / 100% 34px;
+    -webkit-mask-composite: source-in;
+    mask:
+      radial-gradient(circle var(--p) at 0 50%, transparent 98%, #000) 0 / 100% 34px,
+      radial-gradient(circle var(--p) at 100% 50%, transparent 98%, #000) 0 / 100% 34px;
+    mask-composite: intersect;
+  }
+
+  .mini-grain {
+    background-image: radial-gradient(currentColor 0.55px, transparent 0.55px);
+    background-size: 6px 6px;
+    opacity: 0.06;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

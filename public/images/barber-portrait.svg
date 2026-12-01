@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1080" fill="none">
+ <defs><linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#25251f"/><stop offset=".58" stop-color="#51412f"/><stop offset="1" stop-color="#171814"/></linearGradient><linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9ad85"/><stop offset=".5" stop-color="#a96e4e"/><stop offset="1" stop-color="#704332"/></linearGradient><linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#171815"/><stop offset="1" stop-color="#39362f"/></linearGradient><linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#343630"/><stop offset="1" stop-color="#151713"/></linearGradient><radialGradient id="glow"><stop stop-color="#dfb875" stop-opacity=".33"/><stop offset="1" stop-color="#dfb875" stop-opacity="0"/></radialGradient><pattern id="grain" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r=".7" fill="#fff" opacity=".12"/></pattern></defs>
+ <rect width="900" height="1080" fill="url(#wall)"/><ellipse cx="642" cy="260" rx="350" ry="350" fill="url(#glow)"/><path d="M0 0h900v95H0z" fill="#171814"/><path d="M0 95h900v5H0z" fill="#c09354" opacity=".65"/>
+ <path d="M80 165h740v604H80z" fill="#171815" stroke="#9f7c4d" stroke-width="7"/><path d="M111 195h678v543H111z" fill="#363b35"/><path d="m111 195 290 543h-90L111 345zM789 195 520 738h-62l267-543z" fill="#e1dac9" opacity=".08"/><path d="M111 618h678v120H111z" fill="#1d211d" opacity=".72"/><path d="M111 636h678" stroke="#d1ae72" stroke-width="4" opacity=".55"/>
+ <!-- head and skin fade -->
+ <path d="M264 1035c22-170 68-239 186-260 119 18 166 94 191 260H264Z" fill="url(#shirt)"/><path d="M361 778h179l42 150H323l38-150Z" fill="#956445"/><path d="M318 470c0-157 44-233 137-233 100 0 142 85 142 235 0 103-41 190-139 202-96-11-140-100-140-204Z" fill="url(#skin)"/>
+ <!-- ear and jaw details -->
+ <path d="M328 477c-33-27-60 5-41 53 8 22 22 33 43 32M582 477c34-27 61 5 42 53-8 22-22 33-43 32" stroke="#744835" stroke-width="19" stroke-linecap="round"/>
+ <!-- dark fade undercut with textured top -->
+ <path d="M313 476c-18-157 26-255 139-270 124-17 179 73 151 269-12-72-29-103-51-128-36 31-99 45-170 39-18 27-38 57-46 90Z" fill="url(#hair)"/>
+ <path d="M358 374c38-47 95-84 164-88M375 407c54-46 103-65 164-69M398 340c34-28 72-45 116-54" stroke="#a58b65" stroke-opacity=".34" stroke-width="9" stroke-linecap="round"/>
+ <path d="M317 493c17 2 31 10 40 23M577 493c-17 2-31 10-40 23" stroke="#201c18" stroke-width="15" stroke-linecap="round"/>
+ <path d="M394 490c19-14 42-15 60-2M491 488c19-13 42-12 59 2" stroke="#29211c" stroke-width="13" stroke-linecap="round"/>
+ <path d="M416 572c22 18 49 18 72 0" stroke="#754635" stroke-width="9" stroke-linecap="round"/>
+ <!-- shaped beard -->
+ <path d="M329 566c19 17 39 22 62 16 21 32 43 43 62 42 24 0 45-12 62-43 23 6 45 1 62-15-7 87-43 142-124 155-80-12-117-68-124-155Z" fill="#29231e"/>
+ <path d="M361 593c10 12 18 15 31 12M540 593c-10 12-18 15-31 12M421 669c18 9 37 9 55 0" stroke="#98704c" stroke-width="5" stroke-linecap="round" opacity=".74"/>
+ <path d="M443 520c8 4 14 4 22 0" stroke="#6f4635" stroke-width="7" stroke-linecap="round"/>
+ <!-- barber pole accents -->
+ <path d="M130 212h18v302h-18z" fill="#ded6c5" opacity=".72"/><path d="m130 247 18-24v38l-18 24v-38Zm0 75 18-24v38l-18 24v-38Zm0 75 18-24v38l-18 24v-38Zm0 75 18-24v38l-18 24v-38Z" fill="#9b6040" opacity=".82"/>
+ <rect width="900" height="1080" fill="url(#grain)" opacity=".35"/><rect x="2" y="2" width="896" height="1076" stroke="#ecd5ac" stroke-opacity=".23" stroke-width="4"/>
+</svg>
