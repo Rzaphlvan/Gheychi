@@ -21,6 +21,18 @@ is `/home/tiymair1/.ssh/id_rsa.pub`; never copy or share `id_rsa` itself.
 
 ## 2. Create the Node.js application
 
+Keep the Git checkout and Node application root in `/home/tiymair1/tiyma-app`,
+outside `www`/`public_html`. Do not copy the repository, `node_modules`, or
+`.next` into `www`; this project needs the Node server for its pages and API.
+
+Your `www` directory already has a PHP `index.php`, a 2.19 KB `.htaccess`,
+SitePro files, and `.well-known`. Do not delete or replace those files by hand.
+Before creating the Node app, make a copy of `www/.htaccess` in cPanel File
+Manager. Setup Node.js App needs to configure Passenger routing for the domain;
+preserve the existing rules and verification files. If the PHP page still opens
+after the Node app is created, the Passenger routing needs to be merged with
+the existing `.htaccess` rules rather than replacing the whole file.
+
 In cPanel → **Setup Node.js App**, create an application with:
 
 | Setting | Value |
