@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/admin/PageHeader";
 import { fa, toman } from "@/lib/utils";
 
 type Branch = {
@@ -39,8 +40,8 @@ export default function BranchesPage() {
     let cancelled = false;
     async function load() {
       setLoading(true);
-      const token = localStorage.getItem("gheychi_session") || "";
-      const branch = localStorage.getItem("gheychi_branch") || "";
+      const token = localStorage.getItem("tiyma_session") || "";
+      const branch = localStorage.getItem("tiyma_branch") || "";
       try {
         const response = await fetch("/api/v1/platform", {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -54,7 +55,7 @@ export default function BranchesPage() {
           setBookings(result.bookings || []);
           const selected = nextBranches.find((item: Branch) => item.id === branch)?.id || nextBranches[0]?.id || "";
           setActive((current) => nextBranches.some((item: Branch) => item.id === current) ? current : selected);
-          if (selected) localStorage.setItem("gheychi_branch", selected);
+          if (selected) localStorage.setItem("tiyma_branch", selected);
           setError("");
         }
       } catch (reason) {
@@ -69,8 +70,8 @@ export default function BranchesPage() {
 
   function chooseBranch(branchId: string) {
     setActive(branchId);
-    localStorage.setItem("gheychi_branch", branchId);
-    window.dispatchEvent(new Event("gheychi:branch-change"));
+    localStorage.setItem("tiyma_branch", branchId);
+    window.dispatchEvent(new Event("tiyma:branch-change"));
   }
 
   async function saveBranch(event: React.FormEvent<HTMLFormElement>) {
@@ -79,7 +80,7 @@ export default function BranchesPage() {
     setSaving(true);
     setError("");
     const form = new FormData(event.currentTarget);
-    const token = localStorage.getItem("gheychi_session") || "";
+    const token = localStorage.getItem("tiyma_session") || "";
     try {
       const response = await fetch("/api/v1/platform", {
         method: "POST",
@@ -116,13 +117,15 @@ export default function BranchesPage() {
 
   return (
     <div className="space-y-4" dir="rtl">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-black">شعبه‌ها</h1>
-          <p className="mt-1 text-[10px] text-muted-foreground">اطلاعات، وضعیت فعالیت و ساعت کاری سالن هر شعبه را مدیریت کنید.</p>
-        </div>
-        <Button size="sm" onClick={() => router.push("/admin/platform?tab=branches")}><Plus className="h-3.5 w-3.5" /> شعبه جدید</Button>
-      </div>
+      <PageHeader
+        title="شعبه‌ها"
+        description="روی هر کارت کلیک کنید تا آن شعبه برای کل پنل فعال شود. نام، نشانی، تلفن و وضعیت را همین‌جا ویرایش کنید."
+        actions={
+          <Button size="sm" onClick={() => router.push("/admin/platform?tab=branches")} title="فرم ثبت شعبه در تنظیمات پیشرفته است">
+            <Plus className="h-3.5 w-3.5" /> شعبه جدید
+          </Button>
+        }
+      />
 
       {error && <div role="alert" className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</div>}
       {loading ? <div className="grid gap-3 lg:grid-cols-3">{[1, 2, 3].map((item) => <div key={item} className="h-64 animate-pulse rounded-2xl bg-muted" />)}</div>

@@ -1,22 +1,22 @@
-# قیچی Android (Kotlin)
+# تایما Android (Kotlin)
 
-Kotlin + Jetpack Compose client for the Gheychi booking platform. Connects to the
+Kotlin + Jetpack Compose client for the Tiyma booking platform. Connects to the
 platform over **three protocols**, behind one repository:
 
 | Protocol | Transport | Used for |
 |---|---|---|
 | REST | Retrofit + OkHttp (`api/v1/*`) | initial load, creating bookings |
 | WebSocket | OkHttp WebSocket (`ws://…:8787`) | live booking events, auto-reconnect |
-| gRPC | grpc-kotlin + protobuf (`gheychi.proto`) | streaming booking feed (optional) |
+| gRPC | grpc-kotlin + protobuf (`tiyma.proto`) | streaming booking feed (optional) |
 
 ## Run the backend first
 
 ```bash
 # terminal 1 — web + REST API
-cd gheychi && npm run dev        # http://localhost:3100
+cd <project-root> && npm run dev        # http://localhost:3100
 
 # terminal 2 — WebSocket server
-cd gheychi && npm run ws         # ws://localhost:8787
+cd <project-root> && npm run ws         # ws://localhost:8787
 ```
 
 ## Build the app
@@ -48,29 +48,35 @@ additional backend/auth hardening, payment integration, and live-device verifica
 
 ```
 app/src/main/
-├── proto/gheychi.proto                    # gRPC service + messages
-├── java/app/gheychi/android/
-│   ├── GheychiApp.kt                      # Application + AppContainer
-│   ├── MainActivity.kt                    # Compose entry point
-│   ├── di/AppContainer.kt                 # manual DI (Retrofit, WS, gRPC)
-│   ├── data/
-│   │   ├── model/Models.kt                # kotlinx.serialization DTOs
-│   │   ├── remote/GheychiApi.kt           # REST
-│   │   ├── remote/GheychiSocket.kt        # WebSocket (+ backoff reconnect)
-│   │   ├── remote/GrpcBookingClient.kt    # gRPC coroutine stubs
-│   │   └── repository/BookingRepository.kt# single source of truth
-│   └── ui/
-│       ├── theme/                         # tonic & brass palette (matches web)
-│       ├── screens/MainScreen.kt          # bookings, new booking, today
-│       └── viewmodel/GheychiViewModel.kt  # StateFlow MVVM
+├── proto/tiyma.proto                      # gRPC service + messages
+├── AndroidManifest.xml
+├── res/values/strings.xml                 # app name: Tiyma
+└── java/ir/tiyma/app/               # Kotlin namespace
+    ├── MainActivity.kt                    # Compose single-activity entry
+    ├── data/
+    │   ├── PlatformApi.kt                 # REST + session/token context
+    │   ├── Domain.kt                      # demo domain models + samples
+    │   └── Availability.kt                # working-hour helpers
+    ├── ui/
+    │   ├── AppViewModel.kt
+    │   ├── designsystem/DesignSystem.kt   # theme, tokens, bilingual strings
+    │   ├── theme/Color.kt                 # tonic & brass palette (matches web)
+    │   ├── entry/ entry screens           # splash, onboarding, auth
+    │   ├── main/MainScreen.kt             # shell + navigation
+    │   ├── home/ home screens             # client/barber/admin home
+    │   ├── booking/ booking flow          # reservation, checkout, detail
+    │   ├── discover/ explore/ more/       # discovery and profile surfaces
+    │   ├── manage/ misc/ social/          # dashboards, wallet, reels, stories
+    │   └── map/BarberMapScreen.kt         # MapLibre map
+    └── util/                              # Jalali date + QR helpers
 ```
 
 ## gRPC note
 
-`gheychi.proto` is compiled by the `com.google.protobuf` gradle plugin into
-`GheychiBookingGrpcKt` coroutine stubs. If you skip gRPC, delete
-`GrpcBookingClient.kt` and the protobuf block/dependencies — REST + WebSocket
-are fully functional without it.
+`tiyma.proto` is compiled by the `com.google.protobuf` gradle plugin into
+`TiymaBookingGrpcKt` coroutine stubs. The app currently uses REST + WebSocket;
+the generated gRPC stubs are available for a future streaming booking feed.
+If you don't need them, remove the protobuf block and gRPC dependencies.
 
 ## Fonts
 

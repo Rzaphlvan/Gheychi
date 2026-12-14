@@ -1,37 +1,42 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
   CalendarCheck2,
   Check,
   Clock3,
+  Globe,
   Scissors,
   ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Star,
+  TrendingUp,
   UsersRound,
   WalletCards,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { BrandMark } from "@/components/BrandMark";
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://gheychi.app/#org",
-      name: "قیچی",
-      alternateName: "Gheychi",
-      url: "https://gheychi.app",
-      logo: "https://gheychi.app/icon.svg",
+      "@id": "https://tiyma.ir/#org",
+      name: "تایما",
+      alternateName: "Tiyma",
+      url: "https://tiyma.ir",
+      logo: "https://tiyma.ir/icon.svg",
       slogan: "مدیریت نوبت و کار روزانه‌ی آرایشگاه مردانه",
       areaServed: "IR",
       inLanguage: "fa",
     },
     {
       "@type": "SoftwareApplication",
-      name: "قیچی",
+      name: "تایما",
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web, Android",
-      url: "https://gheychi.app",
+      url: "https://tiyma.ir",
       inLanguage: "fa",
       description: "ابزار فارسی مدیریت نوبت‌ها، خدمات، تیم و کار روزمره‌ی آرایشگاه‌های مردانه.",
     },
@@ -67,196 +72,465 @@ const steps = [
   { title: "روز را مدیریت کنید", description: "نوبت‌ها و وضعیت مراجعه‌ها را از پنل پیگیری کنید." },
 ];
 
+const trust = ["فارسی و راست‌چین", "وب و اندروید", "تنظیم ساعت هر شعبه"];
+
 export default function LandingPage() {
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#f3f2ec] text-[#202820] dark:bg-[#101713] dark:text-[#f0f0e9]">
+    <div className="min-h-screen overflow-x-clip bg-background text-foreground">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <a href="#main-content" className="sr-only z-50 rounded-lg bg-[#18372c] px-4 py-3 text-white focus:not-sr-only focus:fixed focus:right-4 focus:top-4">
+      <a
+        href="#main-content"
+        className="sr-only z-[60] rounded-full bg-primary px-4 py-3 text-white focus:not-sr-only focus:fixed focus:right-4 focus:top-4"
+      >
         رفتن به محتوای اصلی
       </a>
 
-      <header className="relative z-20 border-b border-[#18372c]/10 bg-[#f3f2ec]/95 dark:border-white/10 dark:bg-[#101713]/95">
-        <div className="container flex min-h-[76px] items-center justify-between gap-4">
-          <Link href="/" aria-label="صفحه‌ی اصلی قیچی" className="flex shrink-0 items-center gap-3 rounded-md">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#18372c] text-[#e2bd78] dark:bg-[#d7b46f] dark:text-[#1b261f]">
-              <Scissors className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span>
-              <span className="block font-display text-[1.75rem] font-bold leading-none">قیچی</span>
-              <span dir="ltr" className="mt-1 block text-[10px] font-semibold tracking-[.18em] text-[#6c776e] dark:text-[#b1b9af]">GHEYCHI</span>
-            </span>
+      {/* ── Frosted navigation ─────────────────────────────── */}
+      <header className="sticky top-0 z-50 glass-strong hairline-b">
+        <div className="container flex min-h-[68px] items-center justify-between gap-4">
+          <Link href="/" aria-label="صفحه‌ی اصلی تایما" className="flex shrink-0 items-center rounded-2xl">
+            <BrandMark idSuffix="nav" priority />
           </Link>
 
-          <nav aria-label="ناوبری اصلی" className="hidden items-center gap-8 text-sm text-[#526056] dark:text-[#c1c9c0] md:flex">
-            <a href="#features" className="rounded py-2 transition-colors hover:text-[#9b7134]">امکانات</a>
-            <a href="#how-it-works" className="rounded py-2 transition-colors hover:text-[#9b7134]">شروع کار</a>
-            <a href="#about-version" className="rounded py-2 transition-colors hover:text-[#9b7134]">وضعیت محصول</a>
+          <nav aria-label="ناوبری اصلی" className="hidden items-center gap-1 text-sm font-medium text-muted-foreground md:flex">
+            {[
+              { href: "#features", label: "امکانات" },
+              { href: "#how-it-works", label: "شروع کار" },
+              { href: "#platforms", label: "وب و اندروید" },
+              { href: "#about-version", label: "وضعیت محصول" },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="rounded-full px-4 py-2 transition-colors hover:bg-muted hover:text-foreground"
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
+            <Link
+              href="/book"
+              className="hidden min-h-10 items-center justify-center rounded-full border border-border/60 bg-card/70 px-4 text-sm font-semibold text-foreground shadow-card backdrop-blur transition-colors hover:bg-muted sm:inline-flex"
+            >
+              رزرو نوبت
+            </Link>
             <ThemeToggle compact />
-            <Link href="/admin/login" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#18372c] px-5 text-sm font-bold text-white transition-colors hover:bg-[#285343] dark:bg-[#d7b46f] dark:text-[#1b261f] dark:hover:bg-[#e6c987]">
-              ورود کارکنان <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <Link
+              href="/login"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-card transition-all duration-200 hover:brightness-110 active:scale-[.97]"
+            >
+              ورود
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </div>
       </header>
 
       <main id="main-content" tabIndex={-1}>
-        <section aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-[#e8e9df] dark:bg-[#17221c]">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-36 -top-48 -z-10 h-[34rem] w-[34rem] rounded-full border border-[#18372c]/10 dark:border-white/10" />
-          <div className="container grid items-center gap-10 py-10 sm:py-14 md:min-h-[650px] md:grid-cols-[.96fr_1.04fr] md:gap-12 md:py-16 lg:gap-20">
-            <div className="relative order-2 min-w-0 md:order-1">
-              <div className="relative aspect-[1.12/1] overflow-hidden rounded-[1.35rem] bg-[#24231f] shadow-[0_28px_65px_-34px_rgba(13,25,18,.6)] sm:aspect-[1.2/1] md:aspect-[.94/1]">
-                <Image
-                  src="/images/barber.webp"
-                  alt="پیرایش ریش در یک آرایشگاه مردانه"
-                  fill
-                  priority
-                  sizes="(max-width: 767px) 92vw, (max-width: 1100px) 48vw, 540px"
-                  className="object-cover object-[54%_48%]"
-                />
-                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#111914]/85 via-[#111914]/15 to-[#111914]/5" />
-                <div className="absolute right-5 top-5 inline-flex min-h-9 items-center gap-2 rounded-full border border-white/25 bg-[#132019]/50 px-3 text-xs font-medium text-white backdrop-blur-sm sm:right-7 sm:top-7">
-                  <span className="h-2 w-2 rounded-full bg-[#d9b56f]" aria-hidden="true" />
-                  برای آرایشگاه مردانه
-                </div>
-                <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-3 text-white sm:inset-x-7 sm:bottom-7">
-                  <div>
-                    <p className="text-xs text-white/75">وقت مشتری، نظم مجموعه</p>
-                    <p className="mt-1 font-display text-2xl font-bold sm:text-3xl">روزِ کاری، سرِ وقت</p>
-                  </div>
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 backdrop-blur-sm">
-                    <Scissors className="h-5 w-5 text-[#e4c27f]" aria-hidden="true" />
-                  </span>
-                </div>
-              </div>
-
-              <div className="relative mx-auto -mt-5 w-[91%] rounded-xl border border-[#18372c]/10 bg-[#fbfaf6] p-4 shadow-[0_15px_35px_-22px_rgba(12,28,18,.45)] dark:border-white/10 dark:bg-[#202b24] sm:-mt-7 sm:w-[86%] sm:p-5">
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-xs text-[#68746a] dark:text-[#b1bbb1]">یک نگاه به برنامه‌ی امروز</p>
-                    <p className="mt-1 text-sm font-bold">نوبت‌ها و وضعیت مراجعه</p>
-                  </div>
-                  <div className="flex -space-x-2 space-x-reverse" aria-label="سه نوبت ثبت‌شده">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#fbfaf6] bg-[#d9e2d8] text-xs font-bold text-[#294a38] dark:border-[#202b24] dark:bg-[#35483b] dark:text-[#e2bd78]">۱۰</span>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#fbfaf6] bg-[#e9ddc7] text-xs font-bold text-[#725833] dark:border-[#202b24] dark:bg-[#514631] dark:text-[#f2d89e]">۱۲</span>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#fbfaf6] bg-[#dce1e6] text-xs font-bold text-[#384c59] dark:border-[#202b24] dark:bg-[#35434b] dark:text-[#d6e7ed]">۱۴</span>
-                  </div>
-                </div>
-                <div className="mt-4 h-px bg-[#18372c]/10 dark:bg-white/10" />
-                <div className="mt-3 flex items-center justify-between gap-3 text-xs">
-                  <span className="inline-flex items-center gap-2 text-[#526056] dark:text-[#c1c9c0]"><span className="h-2 w-2 rounded-full bg-[#5e8c6b]" />برنامه‌ی مرتب‌تر</span>
-                  <span className="font-semibold text-[#9a7137] dark:text-[#dfbd7b]">از پنل قیچی</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="order-1 md:order-2 md:py-8">
-              <p className="inline-flex items-center gap-2 text-sm font-bold text-[#536b58] dark:text-[#c2cebd]">
-                <span className="h-px w-8 bg-[#b38748]" aria-hidden="true" />
+        {/* ── Hero ─────────────────────────────────────────── */}
+        <section aria-labelledby="hero-title" className="relative isolate overflow-hidden ambient-glow">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-px bg-gradient-to-l from-transparent via-border to-transparent" />
+          <div className="container pb-10 pt-14 sm:pt-20 md:pb-16 md:pt-24">
+            <div className="mx-auto max-w-3xl text-center">
+              <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-4 py-1.5 text-xs font-semibold text-muted-foreground shadow-card backdrop-blur">
+                <Sparkles className="h-3.5 w-3.5 text-brass" aria-hidden="true" />
                 ابزار کارِ آرایشگاه مردانه
               </p>
-              <h1 id="hero-title" className="mt-5 max-w-none font-display text-[2.8rem] font-bold leading-[1.35] tracking-tight sm:text-6xl md:text-[4rem] lg:text-[4.35rem]">
+              <h1 id="hero-title" className="display-hero mt-6 text-balance text-[2.6rem] sm:text-6xl md:text-[4.5rem]">
                 نوبت‌ها سرِ وقت؛
-                <span className="block text-[#315842] dark:text-[#d5b36f]">کارها روی روال.</span>
+                <span className="block text-gradient">کارها روی روال.</span>
               </h1>
-              <p className="fa-body mt-5 max-w-xl text-base leading-8 text-[#59645b] dark:text-[#c2c9bf] sm:text-lg sm:leading-9">
-                نوبت‌ها، ساعت کاری، خدمات و اعضای تیم را در یک پنل فارسی مدیریت کنید؛ برای آرایشگاهی که هر روز با مشتری و وقت‌های تازه سر و کار دارد.
+              <p className="fa-body mx-auto mt-6 max-w-2xl text-pretty text-base text-muted-foreground sm:text-lg">
+                نوبت‌ها، ساعت کاری، خدمات و اعضای تیم را در یک پنل فارسی مدیریت کنید؛ برای آرایشگاهی که هر روز با
+                مشتری و وقت‌های تازه سر و کار دارد.
               </p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <Link href="/admin/login" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#18372c] px-6 text-sm font-bold text-white transition-colors hover:bg-[#285343] dark:bg-[#d7b46f] dark:text-[#1b261f] dark:hover:bg-[#e6c987]">
-                  ورود به پنل کارکنان <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <Link
+                  href="/book"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-lift transition-all duration-200 hover:brightness-110 active:scale-[.97] sm:w-auto"
+                >
+                  رزرو سریع نوبت
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                <a href="#features" className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#18372c]/20 px-6 text-sm font-bold text-[#294233] transition-colors hover:bg-white/60 dark:border-white/20 dark:text-[#edf1e9] dark:hover:bg-white/5">
-                  امکانات را ببینید
-                </a>
+                <Link
+                  href="/login"
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-border bg-card/70 px-7 text-sm font-semibold text-foreground backdrop-blur transition-colors hover:bg-muted sm:w-auto"
+                >
+                  ورود به پنل
+                </Link>
               </div>
-              <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#5a675c] dark:text-[#bac4b9]">
-                <li className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-[#477254] dark:text-[#d8b774]" aria-hidden="true" />فارسی و راست‌چین</li>
-                <li className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-[#477254] dark:text-[#d8b774]" aria-hidden="true" />وب و اندروید</li>
-                <li className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-[#477254] dark:text-[#d8b774]" aria-hidden="true" />تنظیم ساعت هر شعبه</li>
+              <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-muted-foreground">
+                {trust.map((item) => (
+                  <li key={item} className="inline-flex items-center gap-2">
+                    <Check className="h-4 w-4 text-primary dark:text-brass-light" aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
               </ul>
             </div>
-          </div>
-          <div aria-hidden="true" className="h-1 bg-[repeating-linear-gradient(135deg,#b78946_0_9px,#b78946_9px,transparent_9px,transparent_18px,#28503d_18px,#28503d_27px,transparent_27px,transparent_36px)] opacity-50" />
-        </section>
 
-        <section id="features" aria-labelledby="features-title" className="container scroll-mt-24 py-16 sm:py-20 md:py-24">
-          <div className="grid gap-7 md:grid-cols-[.78fr_1.22fr] md:gap-16">
-            <div className="max-w-md">
-              <p className="text-sm font-bold text-[#98703a] dark:text-[#d8b774]">کارهای مهم، یک‌جا</p>
-              <h2 id="features-title" className="mt-3 font-display text-3xl font-bold leading-[1.5] sm:text-4xl">پنل باید به کارِ روزانه بیاید.</h2>
-              <p className="fa-body mt-4 text-sm leading-7 text-[#606b61] dark:text-[#bbc4ba]">
-                قیچی برای مدیریت کارهای اصلی آرایشگاه ساخته شده؛ نه برای شلوغ‌کردن روز با ابزارهای اضافه.
-              </p>
-            </div>
-            <div className="grid gap-x-8 sm:grid-cols-2">
-              {features.map((feature, index) => (
-                <article key={feature.title} className={`border-t border-[#18372c]/15 py-5 dark:border-white/15 ${index > 1 ? "sm:border-t" : ""}`}>
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e0e7dc] text-[#315842] dark:bg-[#27382c] dark:text-[#dfbd7b]">
-                      <feature.icon className="h-[18px] w-[18px]" aria-hidden="true" />
-                    </span>
-                    <h3 className="text-base font-bold leading-7">{feature.title}</h3>
+            {/* Product window mock */}
+            <div className="relative mx-auto mt-14 max-w-5xl animate-fade-up [animation-delay:120ms]">
+              <div className="overflow-hidden rounded-4xl border border-border/60 bg-card shadow-float">
+                <div className="flex items-center gap-3 border-b border-border/60 bg-muted/40 px-5 py-3.5">
+                  <div className="flex gap-1.5" aria-hidden="true">
+                    <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
+                    <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
+                    <span className="h-3 w-3 rounded-full bg-[#28c840]" />
                   </div>
-                  <p className="fa-body mt-3 pr-[3.25rem] text-sm leading-7 text-[#606b61] dark:text-[#bbc4ba]">{feature.description}</p>
-                </article>
-              ))}
+                  <div dir="ltr" className="mx-auto hidden rounded-full bg-background/80 px-4 py-1 text-[11px] font-medium text-muted-foreground sm:block">
+                    tiyma.ir / admin
+                  </div>
+                </div>
+
+                <div className="grid gap-4 p-4 sm:p-6 md:grid-cols-[200px_1fr]">
+                  <aside className="hidden flex-col gap-1.5 rounded-2xl bg-muted/40 p-3 md:flex" aria-hidden="true">
+                    <div className="mb-2 flex items-center gap-2 px-2 py-1">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                        <Scissors className="h-4 w-4" />
+                      </span>
+                      <span className="text-sm font-bold">تایما سعادت‌آباد</span>
+                    </div>
+                    {["داشبورد", "نوبت‌ها", "مشتریان", "آرایشگران", "گزارش‌ها"].map((label, i) => (
+                      <div
+                        key={label}
+                        className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs ${i === 0 ? "bg-primary/10 font-bold text-primary" : "text-muted-foreground"}`}
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
+                        {label}
+                      </div>
+                    ))}
+                  </aside>
+
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-[11px] text-muted-foreground">خوش آمدی، مدیر</p>
+                        <p className="text-base font-bold">برنامه‌ی امروز</p>
+                      </div>
+                      <span className="rounded-full bg-primary/10 px-3 py-1.5 text-[11px] font-semibold text-primary">
+                        امروز · شیفت صبح
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-3">
+                      {[
+                        { label: "نوبت امروز", value: "۱۲", icon: CalendarCheck2 },
+                        { label: "درآمد ۳۰ روز", value: "۴۸٫۲م", icon: TrendingUp },
+                        { label: "رضایت مشتری", value: "۴٫۹", icon: Star },
+                      ].map((stat) => (
+                        <div key={stat.label} className="rounded-2xl border border-border/60 bg-background/60 p-3">
+                          <stat.icon className="h-4 w-4 text-primary dark:text-brass-light" aria-hidden="true" />
+                          <p className="mt-2 text-lg font-extrabold tracking-tight">{stat.value}</p>
+                          <p className="text-[10px] text-muted-foreground">{stat.label}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="rounded-2xl border border-border/60 bg-background/60 p-3">
+                      <div className="flex items-center justify-between px-1 pb-2">
+                        <p className="text-xs font-bold">نوبت‌های امروز</p>
+                        <span className="text-[10px] text-primary dark:text-brass-light">همه</span>
+                      </div>
+                      <div className="divide-y divide-border/50">
+                        {[
+                          { time: "۱۰:۳۰", name: "رضا محمدی", service: "اصلاح مو", state: "تایید شده" },
+                          { time: "۱۱:۱۵", name: "امیر کریمی", service: "اصلاح ریش", state: "در صندلی" },
+                          { time: "۱۲:۰۰", name: "سینا احمدی", service: "مو + ریش", state: "در انتظار" },
+                        ].map((row) => (
+                          <div key={row.time} className="flex items-center gap-3 py-2">
+                            <span className="w-12 text-[11px] font-bold text-muted-foreground">{row.time}</span>
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-xs font-semibold">{row.name}</p>
+                              <p className="text-[10px] text-muted-foreground">{row.service}</p>
+                            </div>
+                            <span className="rounded-full bg-muted px-2 py-0.5 text-[9px] text-muted-foreground">{row.state}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="absolute -left-3 top-24 hidden animate-float items-center gap-2 rounded-2xl border border-border/60 bg-card/90 px-4 py-3 shadow-lift backdrop-blur sm:flex">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-300">
+                  <CalendarCheck2 className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-[10px] text-muted-foreground">نوبت بعدی</p>
+                  <p className="text-xs font-bold">۱۰:۳۰ · رضا محمدی</p>
+                </div>
+              </div>
+              <div className="absolute -right-3 bottom-16 hidden animate-float items-center gap-2 rounded-2xl border border-border/60 bg-card/90 px-4 py-3 shadow-lift backdrop-blur [animation-delay:1.5s] sm:flex">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brass/15 text-brass-deep dark:text-brass-light">
+                  <Star className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-[10px] text-muted-foreground">امتیاز امروز</p>
+                  <p className="text-xs font-bold">۴٫۹ از ۵</p>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        <section id="how-it-works" aria-labelledby="how-title" className="border-y border-white/10 bg-[#18372c] text-[#f3f2ec] dark:bg-[#1a2921]">
-          <div className="container grid gap-9 py-14 sm:py-16 md:grid-cols-[.7fr_1.3fr] md:items-center md:py-20">
-            <div>
-              <p className="text-sm font-bold text-[#dfbd7b]">شروع ساده و مرحله‌به‌مرحله</p>
-              <h2 id="how-title" className="mt-3 font-display text-3xl font-bold leading-[1.5] sm:text-4xl">اول مجموعه را بسازید؛ بعد نوبت بگیرید.</h2>
-              <p className="fa-body mt-4 max-w-sm text-sm leading-7 text-white/70">تنظیم‌های اولیه را انجام دهید و برنامه‌ی واقعی آرایشگاه را در پنل دنبال کنید.</p>
-            </div>
-            <ol className="grid gap-0 sm:grid-cols-3">
-              {steps.map((step, index) => (
-                <li key={step.title} className="border-t border-white/20 py-5 sm:ml-5 sm:last:ml-0">
-                  <span className="font-display text-3xl font-bold text-[#dfbd7b]">{["۰۱", "۰۲", "۰۳"][index]}</span>
-                  <h3 className="mt-3 text-sm font-bold leading-6">{step.title}</h3>
-                  <p className="fa-body mt-2 text-sm leading-7 text-white/70">{step.description}</p>
-                </li>
-              ))}
-            </ol>
+        {/* ── Features bento ───────────────────────────────── */}
+        <section id="features" aria-labelledby="features-title" className="container scroll-mt-24 py-16 sm:py-20 md:py-24">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-sm font-semibold text-brass-deep dark:text-brass-light">کارهای مهم، یک‌جا</p>
+            <h2 id="features-title" className="display-title mt-3 text-balance text-3xl sm:text-4xl md:text-5xl">
+              پنل باید به کارِ روزانه بیاید.
+            </h2>
+            <p className="fa-body mt-4 text-pretty text-sm text-muted-foreground sm:text-base">
+              تایما برای مدیریت کارهای اصلی آرایشگاه ساخته شده؛ نه برای شلوغ‌کردن روز با ابزارهای اضافه.
+            </p>
+          </div>
+
+          <div className="mt-12 grid gap-4 md:grid-cols-3">
+            <article className="group relative overflow-hidden rounded-3xl border border-border/60 bg-card p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-lift md:col-span-2">
+              <div className="absolute -left-16 -top-16 h-48 w-48 rounded-full bg-primary/10 blur-2xl transition-transform duration-500 group-hover:scale-125" aria-hidden="true" />
+              <div className="relative flex h-full flex-col justify-between gap-8 sm:flex-row sm:items-center">
+                <div className="max-w-sm">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:text-brass-light">
+                    <CalendarCheck2 className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-5 text-xl font-bold tracking-tight">{features[0].title}</h3>
+                  <p className="fa-body mt-2 text-sm leading-7 text-muted-foreground">{features[0].description}</p>
+                </div>
+                <div className="relative w-full max-w-[240px] shrink-0 rounded-2xl border border-border/60 bg-background/60 p-3">
+                  {[
+                    { t: "۱۰:۳۰", n: "رضا محمدی", c: "bg-emerald-500" },
+                    { t: "۱۱:۱۵", n: "امیر کریمی", c: "bg-sky-500" },
+                    { t: "۱۲:۰۰", n: "سینا احمدی", c: "bg-amber-500" },
+                  ].map((row) => (
+                    <div key={row.t} className="flex items-center gap-2.5 rounded-xl px-2 py-2">
+                      <span className={`h-2 w-2 rounded-full ${row.c}`} />
+                      <span className="text-[11px] font-bold text-muted-foreground">{row.t}</span>
+                      <span className="truncate text-xs font-semibold">{row.n}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </article>
+
+            {[features[1], features[2]].map((feature) => (
+              <article
+                key={feature.title}
+                className="group rounded-3xl border border-border/60 bg-card p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-lift"
+              >
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brass/15 text-brass-deep transition-transform duration-300 group-hover:scale-110 dark:text-brass-light">
+                  <feature.icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-5 text-lg font-bold tracking-tight">{feature.title}</h3>
+                <p className="fa-body mt-2 text-sm leading-7 text-muted-foreground">{feature.description}</p>
+              </article>
+            ))}
+
+            <article className="group rounded-3xl border border-border/60 bg-card p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-lift md:col-span-3">
+              <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-4">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:text-brass-light">
+                    <WalletCards className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="text-lg font-bold tracking-tight">{features[3].title}</h3>
+                    <p className="fa-body mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">{features[3].description}</p>
+                  </div>
+                </div>
+                <div className="flex w-full gap-2 sm:w-auto">
+                  {["۱۴ روز", "۳۰ روز", "سال"].map((label, i) => (
+                    <span
+                      key={label}
+                      className={`flex-1 rounded-full px-4 py-2 text-center text-xs font-semibold sm:flex-none ${i === 1 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
+                    >
+                      {label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </article>
           </div>
         </section>
 
-        <section id="about-version" aria-labelledby="version-title" className="container scroll-mt-24 py-14 sm:py-16 md:py-20">
-          <div className="grid gap-6 border-b border-[#18372c]/15 pb-10 dark:border-white/15 sm:grid-cols-[auto_1fr_auto] sm:items-start sm:gap-7 sm:pb-12">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#e4e8de] text-[#315842] dark:bg-[#27382c] dark:text-[#dfbd7b]">
+        {/* ── How it works (dark showcase) ─────────────────── */}
+        <section id="how-it-works" aria-labelledby="how-title" className="container scroll-mt-24 pb-16 sm:pb-20 md:pb-24">
+          <div className="surface-ink relative overflow-hidden rounded-4xl px-6 py-12 shadow-float sm:px-10 md:px-14 md:py-16">
+            <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brass/20 blur-3xl" />
+            <div className="relative grid gap-10 md:grid-cols-[.85fr_1.15fr] md:items-center md:gap-14">
+              <div>
+                <p className="inline-flex items-center gap-2 text-sm font-semibold text-brass-light">
+                  <span className="h-px w-7 bg-brass-light" aria-hidden="true" />
+                  شروع ساده و مرحله‌به‌مرحله
+                </p>
+                <h2 id="how-title" className="display-title mt-4 text-balance text-3xl sm:text-4xl">
+                  اول مجموعه را بسازید؛ بعد نوبت بگیرید.
+                </h2>
+                <p className="fa-body mt-4 max-w-sm text-sm leading-7 text-white/70">
+                  تنظیم‌های اولیه را انجام دهید و برنامه‌ی واقعی آرایشگاه را در پنل دنبال کنید.
+                </p>
+                <Link
+                  href="/login"
+                  className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-tonic-deep transition-transform duration-200 hover:scale-[1.02] active:scale-[.98]"
+                >
+                  شروع کنید
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+              <ol className="grid gap-3 sm:grid-cols-3">
+                {steps.map((step, index) => (
+                  <li
+                    key={step.title}
+                    className="rounded-2xl border border-white/12 bg-white/[.06] p-5 backdrop-blur-sm transition-colors hover:bg-white/10"
+                  >
+                    <span className="text-3xl font-extrabold text-brass-light">{["۰۱", "۰۲", "۰۳"][index]}</span>
+                    <h3 className="mt-3 text-sm font-bold leading-6">{step.title}</h3>
+                    <p className="fa-body mt-2 text-xs leading-6 text-white/65">{step.description}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Platforms ─────────────────────────────────────── */}
+        <section id="platforms" aria-labelledby="platforms-title" className="container scroll-mt-24 pb-16 sm:pb-20 md:pb-24">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-sm font-semibold text-brass-deep dark:text-brass-light">یک تجربه، دو دستگاه</p>
+            <h2 id="platforms-title" className="display-title mt-3 text-balance text-3xl sm:text-4xl">
+              همیشه همراهِ آرایشگاه.
+            </h2>
+          </div>
+          <div className="mt-10 grid gap-4 md:grid-cols-2">
+            <article className="group relative overflow-hidden rounded-3xl border border-border/60 bg-card p-8 shadow-card transition-all duration-300 hover:shadow-lift">
+              <div className="flex items-center gap-3">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:text-brass-light">
+                  <Globe className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="text-lg font-bold tracking-tight">پنل وب مدیریت</h3>
+              </div>
+              <p className="fa-body mt-3 text-sm leading-7 text-muted-foreground">
+                داشبورد کامل برای مالک و مدیر شعبه؛ نوبت‌ها، تیم، خدمات، گزارش‌ها و تنظیمات در مرورگر.
+              </p>
+              <div className="mt-6 overflow-hidden rounded-2xl border border-border/60 bg-muted/40 p-4">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  <span className="text-[11px] font-semibold text-muted-foreground">فعال روی مرورگر</span>
+                </div>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {[48, 64, 40].map((h, i) => (
+                    <div key={i} className="flex items-end rounded-xl bg-card p-2">
+                      <span className="w-full rounded-md bg-gradient-to-t from-primary/40 to-primary" style={{ height: `${h}px` }} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </article>
+
+            <article className="group relative overflow-hidden rounded-3xl border border-border/60 bg-card p-8 shadow-card transition-all duration-300 hover:shadow-lift">
+              <div className="flex items-center gap-3">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brass/15 text-brass-deep dark:text-brass-light">
+                  <Smartphone className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="text-lg font-bold tracking-tight">اپلیکیشن اندروید</h3>
+              </div>
+              <p className="fa-body mt-3 text-sm leading-7 text-muted-foreground">
+                نسخه‌ی همراه با Jetpack Compose؛ رزرو، پیگیری نوبت و دسترسی سریع کارکنان از موبایل.
+              </p>
+              <div className="mt-6 flex justify-center">
+                <div className="w-36 rounded-[1.6rem] border-4 border-foreground/80 bg-background p-2 shadow-lift">
+                  <div className="mx-auto mb-2 h-1 w-8 rounded-full bg-foreground/30" />
+                  <div className="space-y-1.5 rounded-xl bg-muted/50 p-2">
+                    <div className="h-8 rounded-lg bg-gradient-to-br from-tonic to-tonic-deep" />
+                    <div className="h-2 w-3/4 rounded-full bg-foreground/15" />
+                    <div className="h-2 w-1/2 rounded-full bg-foreground/10" />
+                    <div className="mt-2 grid grid-cols-2 gap-1.5">
+                      <div className="h-8 rounded-lg bg-card" />
+                      <div className="h-8 rounded-lg bg-card" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        {/* ── Product status ───────────────────────────────── */}
+        <section id="about-version" aria-labelledby="version-title" className="container scroll-mt-24 pb-16 sm:pb-20">
+          <div className="grid gap-6 rounded-3xl border border-border/60 bg-card p-7 shadow-card sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-7 sm:p-9">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:text-brass-light">
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-sm font-bold text-[#98703a] dark:text-[#d8b774]">شفاف درباره‌ی محصول</p>
-              <h2 id="version-title" className="mt-2 text-xl font-bold">قیچی در حال توسعه است.</h2>
-              <p className="fa-body mt-2 max-w-3xl text-sm leading-7 text-[#606b61] dark:text-[#bbc4ba]">
-                بخش‌های اصلی مدیریت در نسخه‌ی MVP آماده‌ی ارزیابی‌اند، اما بعضی صفحه‌ها هنوز نمونه‌ای هستند. درگاه پرداخت و پیامک تولیدی به سرویس واقعی وصل نشده‌اند؛ پیش از استفاده‌ی عملیاتی، تکمیل و امن‌سازی زیرساخت لازم است.
+              <p className="text-sm font-semibold text-brass-deep dark:text-brass-light">شفاف درباره‌ی محصول</p>
+              <h2 id="version-title" className="mt-1.5 text-xl font-bold tracking-tight">تایما در حال توسعه است.</h2>
+              <p className="fa-body mt-2 max-w-3xl text-sm leading-7 text-muted-foreground">
+                بخش‌های اصلی مدیریت در نسخه‌ی MVP آماده‌ی ارزیابی‌اند، اما بعضی صفحه‌ها هنوز نمونه‌ای هستند. درگاه
+                پرداخت و پیامک تولیدی به سرویس واقعی وصل نشده‌اند؛ پیش از استفاده‌ی عملیاتی، تکمیل و امن‌سازی
+                زیرساخت لازم است.
               </p>
             </div>
-            <Link href="/admin/login" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#18372c]/20 px-5 text-sm font-bold text-[#294233] transition-colors hover:bg-[#e7ebe3] dark:border-white/20 dark:text-[#edf1e9] dark:hover:bg-white/5">
-              ورود کارکنان <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <Link
+              href="/login"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border bg-background px-5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+            >
+              ورود به تایما
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </Link>
+          </div>
+        </section>
+
+        {/* ── CTA ──────────────────────────────────────────── */}
+        <section className="container pb-20">
+          <div className="relative overflow-hidden rounded-4xl border border-border/60 bg-card px-6 py-14 text-center shadow-float sm:px-12">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 ambient-glow opacity-80" />
+            <div className="relative mx-auto max-w-xl">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-3xl bg-gradient-to-br from-tonic to-tonic-deep text-brass-light shadow-lift">
+                <Scissors className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <h2 className="display-title mt-6 text-balance text-3xl sm:text-4xl">وقتِ مشتری، نظمِ کارِ شما.</h2>
+              <p className="fa-body mx-auto mt-3 max-w-md text-sm leading-7 text-muted-foreground">
+                امروز شروع کنید و برنامه‌ی آرایشگاه را از یک فضای فارسی و ساده مدیریت کنید.
+              </p>
+              <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <Link
+                  href="/login"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-lift transition-all duration-200 hover:brightness-110 active:scale-[.97] sm:w-auto"
+                >
+                  ورود به پنل
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <a
+                  href="#features"
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-border bg-background/70 px-7 text-sm font-semibold backdrop-blur transition-colors hover:bg-muted sm:w-auto"
+                >
+                  مرور امکانات
+                </a>
+              </div>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="bg-[#111a15] text-[#f2f1e9] dark:bg-[#0a100c]">
-        <div className="container flex flex-col gap-5 py-7 sm:flex-row sm:items-center sm:justify-between">
-          <Link href="/" className="inline-flex min-h-11 items-center gap-3 rounded-md" aria-label="قیچی، صفحه‌ی اصلی">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#d7b46f] text-[#1b261f]"><Scissors className="h-4 w-4" aria-hidden="true" /></span>
-            <span><span className="block font-display text-lg font-bold">قیچی</span><span className="block text-xs text-white/60">مدیریت آرایشگاه مردانه</span></span>
+      <footer className="border-t border-border/60 bg-card/40">
+        <div className="container flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:justify-between">
+          <Link href="/" className="inline-flex min-h-11 items-center rounded-2xl" aria-label="تایما، صفحه‌ی اصلی">
+            <BrandMark compact idSuffix="footer" />
           </Link>
-          <nav aria-label="پیوندهای پایین صفحه" className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-white/70">
-            <a href="#features" className="inline-flex min-h-11 items-center rounded hover:text-white">امکانات</a>
-            <a href="#about-version" className="inline-flex min-h-11 items-center rounded hover:text-white">وضعیت محصول</a>
-            <Link href="/admin/login" className="inline-flex min-h-11 items-center rounded hover:text-white">ورود کارکنان</Link>
+          <nav aria-label="پیوندهای پایین صفحه" className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
+            <a href="#features" className="inline-flex min-h-11 items-center rounded transition-colors hover:text-foreground">امکانات</a>
+            <a href="#about-version" className="inline-flex min-h-11 items-center rounded transition-colors hover:text-foreground">وضعیت محصول</a>
+            <Link href="/book" className="inline-flex min-h-11 items-center rounded transition-colors hover:text-foreground">رزرو نوبت</Link>
+            <Link href="/login" className="inline-flex min-h-11 items-center rounded transition-colors hover:text-foreground">ورود</Link>
           </nav>
-          <p className="text-xs text-white/50">© قیچی — نسخه‌ی توسعه</p>
+          <div className="flex flex-col items-start gap-1 sm:items-end">
+            <p className="text-xs text-muted-foreground">© تایما — نسخه‌ی توسعه</p>
+            <a href="https://tiyma.ir" dir="ltr" className="text-[11px] font-semibold tracking-[.18em] text-muted-foreground/80 transition-colors hover:text-foreground">
+              TIYMA.IR
+            </a>
+          </div>
         </div>
       </footer>
     </div>

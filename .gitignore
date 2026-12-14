@@ -3,11 +3,15 @@ node_modules/
 data/*.sqlite
 data/*.sqlite-shm
 data/*.sqlite-wal
+data/archive/
 out/
+tmp/
 *.tsbuildinfo
 next-env.d.ts
 .env*
 !.env.example
+.playwright-cli/
+public/uploads/
 
 # Local machine and generated Android files
 android/local.properties

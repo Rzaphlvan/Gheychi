@@ -30,10 +30,11 @@ export function minutesToTime(min: number): string {
 
 /** ISO date → Jalali date string using Intl (fa-IR calendar). */
 export function formatJalali(iso: string, opts?: { withWeekday?: boolean; withYear?: boolean }): string {
-  const d = new Date(iso + "T12:00:00");
+  const d = new Date(iso.slice(0, 10) + "T12:00:00Z");
   const options: Intl.DateTimeFormatOptions = {
     day: "numeric",
     month: "long",
+    timeZone: "Asia/Tehran",
     ...(opts?.withWeekday ? { weekday: "long" } : {}),
     ...(opts?.withYear === false ? {} : { year: "numeric" })
   };
@@ -41,14 +42,16 @@ export function formatJalali(iso: string, opts?: { withWeekday?: boolean; withYe
 }
 
 export function todayIso(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date()).map((part) => [part.type, part.value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
 export function addDaysIso(iso: string, days: number): string {
-  const d = new Date(iso + "T12:00:00");
-  d.setDate(d.getDate() + days);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const d = new Date(iso.slice(0, 10) + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + days);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
 }
 
 export const STATUS_META: Record<BookingStatus, { label: string; badge: string; dot: string }> = {

@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0android"
 
 if not exist "gradlew.bat" (
-  echo ERROR: Android Gradle wrapper was not found. Keep this BAT file in the Gheychi project root.
+  echo ERROR: Android Gradle wrapper was not found. Keep this BAT file in the Tiyma project root.
   pause
   exit /b 1
 )
@@ -76,7 +76,7 @@ netstat -ano | findstr ":3100" | findstr "LISTENING" >nul
 if errorlevel 1 (
   if exist "%~dp0web-api.bat" (
     echo Starting the web/API services in a separate window...
-    start "Gheychi Web and API" "%~dp0web-api.bat"
+    start "Tiyma Web and API" "%~dp0web-api.bat"
     echo Waiting for the API on port 3100...
     set "API_READY="
     for /L %%i in (1,1,40) do (
@@ -122,13 +122,13 @@ if "%USE_REVERSE%"=="1" (
 echo.
 echo Building Android debug APK (offline first; online mirror fallback if needed)...
 if defined JAVA_HOME (
-  call gradlew.bat --no-daemon --offline -PgheychiApiBaseUrl=%API_URL% -PgheychiWsUrl=%WS_URL% :app:assembleDebug
+  call gradlew.bat --no-daemon --offline -PtiymaApiBaseUrl=%API_URL% -PtiymaWsUrl=%WS_URL% :app:assembleDebug
 ) else (
-  call gradlew.bat --no-daemon --offline -PgheychiApiBaseUrl=%API_URL% -PgheychiWsUrl=%WS_URL% :app:assembleDebug
+  call gradlew.bat --no-daemon --offline -PtiymaApiBaseUrl=%API_URL% -PtiymaWsUrl=%WS_URL% :app:assembleDebug
 )
 if errorlevel 1 (
   echo Offline build failed. Retrying with configured Maven mirrors...
-  call gradlew.bat --no-daemon -PgheychiApiBaseUrl=%API_URL% -PgheychiWsUrl=%WS_URL% :app:assembleDebug
+  call gradlew.bat --no-daemon -PtiymaApiBaseUrl=%API_URL% -PtiymaWsUrl=%WS_URL% :app:assembleDebug
   if errorlevel 1 (
     echo ERROR: Android build failed. Review Gradle output and install Android SDK build-tools.
     pause
@@ -143,7 +143,7 @@ if not exist "%APK%" (
   exit /b 1
 )
 
-echo Installing Gheychi on %DEVICE%...
+echo Installing Tiyma on %DEVICE%...
 adb -s "%DEVICE%" install -r "%APK%"
 if errorlevel 1 (
   echo ERROR: APK installation failed.
@@ -151,8 +151,8 @@ if errorlevel 1 (
   exit /b 1
 )
 
-echo Launching Gheychi...
-adb -s "%DEVICE%" shell monkey -p apk.gheychi.app 1
+echo Launching Tiyma...
+adb -s "%DEVICE%" shell monkey -p ir.tiyma.app 1
 if errorlevel 1 (
   echo ERROR: Installed, but could not launch the Android app.
   pause
@@ -160,6 +160,6 @@ if errorlevel 1 (
 )
 
 echo.
-echo Gheychi is installed and launching. Keep the web/API window open.
+echo Tiyma is installed and launching. Keep the web/API window open.
 echo API: %API_URL%   WebSocket: %WS_URL%
 pause

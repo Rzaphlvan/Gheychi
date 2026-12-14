@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="public/icon.svg" alt="Gheychi logo" width="80" height="80" />
+  <img src="public/icon.svg" alt="Tiyma logo" width="80" height="80" />
 
-  # قیچی · Gheychi
+  # تایما · Tiyma
 
   **A Persian-first barber booking and salon management platform.**
 
   Right-to-left web experience · Booking and operations dashboard · Kotlin Android client
 
-  [Repository](https://github.com/Rzaphlvan/Gheychi) · [Report a bug](https://github.com/Rzaphlvan/Gheychi/issues)
+  [Repository](https://github.com/Rzaphlvan/Tiyma) · [Report a bug](https://github.com/Rzaphlvan/Tiyma/issues)
 </div>
 
 ---
@@ -54,13 +54,13 @@ The demo WebSocket service listens on `ws://localhost:8787` by default.
 
 ### Demo accounts
 
-Demo accounts are created only outside production. For local development, the seeded accounts use the password configured in `GHEYCHI_DEMO_PASSWORD`; if unset, the source has a development default. Change it before sharing a local demo. Short aliases such as `admin/admin` are development-only and are not enabled in production.
+Demo accounts are created only outside production. For local development, the seeded accounts use the password configured in `TIYMA_DEMO_PASSWORD`; if unset, the source has a development default. Change it before sharing a local demo. Short aliases such as `admin/admin` are development-only and are not enabled in production.
 
-The local SQLite database is created at `data/gheychi.sqlite`. Set `GHEYCHI_DB_PATH` to use a different local path. **Do not commit database files, demo credentials, or production secrets.**
+The local SQLite database is created at `data/tiyma.sqlite`. Set `TIYMA_DB_PATH` to use a different local path. **Do not commit database files, demo credentials, or production secrets.**
 
 ### Android app
 
-Open `android/` in Android Studio with JDK 17 and an Android SDK installed, or run:
+Open `android/` in Android Studio with JDK 17 or newer and an Android SDK installed, or run:
 
 ```bash
 cd android
@@ -74,6 +74,8 @@ By default the Android client points to local development endpoints. Follow [the
 GitHub Pages serves static files; it does **not** run this project's Next.js API routes, SQLite database, or standalone WebSocket server. A static Pages export would therefore not provide a working booking/admin app.
 
 To run the full application, deploy the web/API server to a Node.js host and configure durable database storage. Deploy the WebSocket service separately if the Android client needs it. The current SQLite-backed demo is not production-ready, and free hosting filesystems may be temporary. No production deployment is configured yet.
+
+For the configured cPanel host, follow [the cPanel deployment guide](docs/CPANEL_DEPLOYMENT.md). It requires Node.js 22.13 or newer and an SMS provider for production phone sign-in.
 
 GitHub access for this repository uses SSH. **Never put a GitHub personal access token, SSH private key, or other secret in this README or in source control.**
 

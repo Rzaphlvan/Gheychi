@@ -1,4 +1,4 @@
-// ---------- Domain types for Gheychi (قیچی) barber platform ----------
+// ---------- Domain types for Tiyma (تایما) barber platform ----------
 
 export type BookingStatus = "PENDING" | "CONFIRMED" | "IN_CHAIR" | "DONE" | "CANCELED" | "NO_SHOW";
 

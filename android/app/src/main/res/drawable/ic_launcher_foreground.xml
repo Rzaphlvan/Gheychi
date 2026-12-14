@@ -3,17 +3,23 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- scissors glyph -->
-    <path
-        android:strokeColor="#D9A54C"
-        android:strokeWidth="5"
-        android:strokeLineCap="round"
-        android:fillColor="#00000000"
-        android:pathData="M40,68 L68,40 M40,40 L68,68" />
-    <path
-        android:fillColor="#D9A54C"
-        android:pathData="M34,74 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
-    <path
-        android:fillColor="#D9A54C"
-        android:pathData="M74,34 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+    <!-- Tiyma ribbon mark (∞ / 8) in white, sized inside the 66dp safe zone -->
+    <group
+        android:translateX="27.6"
+        android:translateY="27.6"
+        android:scaleX="1.1"
+        android:scaleY="1.1">
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="8.4"
+            android:strokeLineCap="round"
+            android:fillColor="#00000000"
+            android:pathData="M35.6,10.6 L12.4,37.4 M12.4,10.6 L35.6,37.4" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M7.8,3.4 h32.4 a4.2,4.2 0 0,1 0,8.4 h-32.4 a4.2,4.2 0 0,1 0,-8.4 z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M7.8,36.2 h32.4 a4.2,4.2 0 0,1 0,8.4 h-32.4 a4.2,4.2 0 0,1 0,-8.4 z" />
+    </group>
 </vector>

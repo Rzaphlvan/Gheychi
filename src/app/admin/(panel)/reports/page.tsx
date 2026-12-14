@@ -1,145 +1,166 @@
 "use client";
 
-import { useState } from "react";
-import { Download, TrendingUp, Wallet } from "lucide-react";
-import { DateFilter } from "@/components/admin/DateFilter";
-import { RevenueBars, ShareBar } from "@/components/admin/RevenueBars";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Download, RefreshCw, TrendingUp, Wallet } from "lucide-react";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { StatCard } from "@/components/admin/StatCard";
+import { AreaChart, DonutChart, HBarChart } from "@/components/charts/Charts";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { barbers, bookings, revenueSeries, services, waitlist } from "@/lib/data";
-import { fa, formatJalali, minutesToTime, todayIso, toman } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { apiGet, errorMessage } from "@/lib/api-client";
+import { fa, formatJalali, toman, todayIso } from "@/lib/utils";
+
+type Report = {
+  range: { from: string; to: string };
+  summary: { revenue: number; refunded: number; netRevenue: number; commission: number; rent: number; expenses: number; netProfit: number; outstandingCommission: number };
+  finance: { ledger: Array<{ id: string; kind: string; amount: number; status: string; description: string; created_at: string }> };
+  bySource: Array<{ source: string; count: number; revenue: number }>;
+  byService: Array<{ serviceName: string; count: number; revenue: number }>;
+  byBarber: Array<{ barberName: string; barberId: string; kind: string; amount: number }>;
+};
+
+const SOURCE_LABEL: Record<string, string> = { WALK_IN: "گذری", PERSONAL: "شخصی آرایشگر", REFERRAL: "معرفی‌شده", ONLINE: "آنلاین" };
 
 export default function ReportsPage() {
-  const [date, setDate] = useState(todayIso());
-  const done = bookings.filter((b) => b.status === "DONE");
+  const [data, setData] = useState<Report | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [period, setPeriod] = useState("month");
+  const [from, setFrom] = useState(`${todayIso().slice(0, 7)}-01`);
+  const [to, setTo] = useState(todayIso());
 
-  const revenue = done.reduce((s, b) => s + Math.max(0, b.priceToman - b.discountToman), 0);
-  const discounts = done.reduce((s, b) => s + b.discountToman, 0);
-  const noShow = bookings.filter((b) => b.status === "NO_SHOW").length;
-  const canceled = bookings.filter((b) => b.status === "CANCELED").length;
+  const load = useCallback(async () => {
+    setLoading(true); setError("");
+    try {
+      const params = new URLSearchParams({ period });
+      if (period === "custom") { params.set("from", from); params.set("to", to); }
+      setData(await apiGet<Report>(`/api/v1/reports?${params.toString()}`));
+    } catch (reason) { setError(errorMessage(reason, "گزارش دریافت نشد.")); }
+    finally { setLoading(false); }
+  }, [period, from, to]);
 
-  const settlement = barbers
-    .filter((b) => b.isActive)
-    .map((b) => {
-      const rows = done.filter((x) => x.barberName === b.name);
-      const gross = rows.reduce((s, x) => s + Math.max(0, x.priceToman - x.discountToman), 0);
-      const share = Math.round((gross * b.commissionPercent) / 100);
-      return { name: b.name, count: rows.length, gross, percent: b.commissionPercent, share, net: gross - share };
-    })
-    .sort((a, b) => b.gross - a.gross);
+  useEffect(() => { void load(); }, [load]);
+
+  const revenueSeries = useMemo(() => {
+    const byDay = new Map<string, number>();
+    for (const entry of data?.finance.ledger || []) {
+      if (entry.kind !== "SERVICE_REVENUE" || entry.status !== "PAID") continue;
+      const day = String(entry.created_at || "").slice(0, 10);
+      if (day) byDay.set(day, (byDay.get(day) || 0) + Number(entry.amount || 0));
+    }
+    return Array.from(byDay.entries()).sort(([a], [b]) => a < b ? -1 : 1).map(([day, value]) => ({ label: formatJalali(day, { withYear: false }), value }));
+  }, [data]);
+
+  const barberRows = useMemo(() => {
+    const map = new Map<string, { revenue: number; commission: number }>();
+    for (const row of data?.byBarber || []) {
+      const current = map.get(row.barberName) || { revenue: 0, commission: 0 };
+      if (row.kind === "SERVICE_REVENUE") current.revenue += Number(row.amount || 0);
+      if (row.kind === "BARBER_COMMISSION") current.commission += Number(row.amount || 0);
+      map.set(row.barberName, current);
+    }
+    return Array.from(map, ([name, value]) => ({ name, ...value })).sort((a, b) => b.revenue - a.revenue);
+  }, [data]);
+
+  function exportCsv() {
+    if (!data) return;
+    const lines = [
+      `بازه,${data.range.from},${data.range.to}`,
+      `درآمد,پورسانت,اجاره,هزینه,سود خالص`,
+      `${data.summary.revenue},${data.summary.commission},${data.summary.rent},${data.summary.expenses},${data.summary.netProfit}`,
+      "",
+      "خدمت,تعداد,درآمد",
+      ...data.byService.map((row) => `"${row.serviceName}",${row.count},${row.revenue}`),
+      "",
+      "آرایشگر,درآمد,پورسانت,سهم سالن",
+      ...barberRows.map((row) => `"${row.name}",${row.revenue},${row.commission},${row.revenue - row.commission}`)
+    ];
+    const blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `tiyma-report-${data.range.from}-${data.range.to}.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  const summary = data?.summary;
 
   return (
     <div className="space-y-4" dir="rtl">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-black">گزارش و تسویه</h1>
-          <p className="mt-1 text-[10px] text-muted-foreground">درآمد، سهم آرایشگران و گزارش‌های مالی شعبه.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <DateFilter date={date} onChange={setDate} />
-          <Button size="sm" variant="outline"><Download className="h-3.5 w-3.5" /> خروجی اکسل</Button>
-        </div>
+      <PageHeader
+        title="گزارش عملکرد"
+        description="درآمد، پورسانت، اجاره، هزینه و سود خالص در بازه انتخابی."
+        actions={
+          <>
+            <Button size="sm" variant="outline" onClick={() => void load()} disabled={loading}><RefreshCw className={loading ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} /> تازه‌سازی</Button>
+            <Button size="sm" variant="outline" onClick={exportCsv} disabled={!data}><Download className="h-3.5 w-3.5" /> خروجی CSV</Button>
+          </>
+        }
+      />
+
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/60 bg-card p-2">
+        <Select value={period} onChange={(event) => setPeriod(event.target.value)} className="h-9 w-36 text-[11px]">
+          <option value="today">امروز</option>
+          <option value="week">این هفته</option>
+          <option value="month">این ماه</option>
+          <option value="custom">بازه دلخواه</option>
+        </Select>
+        {period === "custom" ? <>
+          <Input type="date" value={from} onChange={(event) => setFrom(event.target.value)} className="h-9 w-36 text-[11px]" aria-label="از تاریخ" />
+          <Input type="date" value={to} onChange={(event) => setTo(event.target.value)} className="h-9 w-36 text-[11px]" aria-label="تا تاریخ" />
+        </> : null}
+        <span className="mr-auto text-[10px] text-muted-foreground">{data ? `${formatJalali(data.range.from)} تا ${formatJalali(data.range.to)}` : ""}</span>
       </div>
 
+      {error ? <p role="alert" className="rounded-2xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</p> : null}
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-2xl border border-border/60 bg-card p-3.5 shadow-sm">
-          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><TrendingUp className="h-3.5 w-3.5 text-emerald-500" /> درآمد ناخالص</div>
-          <div className="mt-1 text-base font-black">{toman(revenue)}</div>
-          <div className="mt-1 text-[8px] text-muted-foreground">۳۰ روز اخیر · {fa(done.length)} نوبت</div>
-        </div>
-        <div className="rounded-2xl border border-border/60 bg-card p-3.5 shadow-sm">
-          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><Wallet className="h-3.5 w-3.5 text-sky-500" /> کل تخفیف‌ها</div>
-          <div className="mt-1 text-base font-black">{toman(discounts)}</div>
-          <div className="mt-1 text-[8px] text-muted-foreground">کدهای تخفیف و باشگاه</div>
-        </div>
-        <div className="rounded-2xl border border-border/60 bg-card p-3.5 shadow-sm">
-          <div className="text-[10px] text-muted-foreground">لغو و عدم حضور</div>
-          <div className="mt-1 text-base font-black">{fa(canceled + noShow)}</div>
-          <div className="mt-1 text-[8px] text-muted-foreground">{fa(canceled)} لغو · {fa(noShow)} عدم حضور</div>
-        </div>
-        <div className="rounded-2xl border border-border/60 bg-card p-3.5 shadow-sm">
-          <div className="text-[10px] text-muted-foreground">نفرات در صف انتظار</div>
-          <div className="mt-1 text-base font-black">{fa(waitlist.filter((w) => w.status === "WAITING").length)}</div>
-          <div className="mt-1 text-[8px] text-muted-foreground">فرصت فروش بیشتر</div>
-        </div>
+        <StatCard label="درآمد خدمات" value={toman(summary?.revenue)} hint={`برگشتی: ${toman(summary?.refunded)}`} icon={TrendingUp} tone="bg-emerald-500/10 text-emerald-600 dark:text-emerald-300" loading={loading} />
+        <StatCard label="پورسانت آرایشگران" value={toman(summary?.commission)} hint={`پرداخت‌نشده: ${toman(summary?.outstandingCommission)}`} icon={Wallet} tone="bg-violet-500/10 text-violet-600 dark:text-violet-300" loading={loading} />
+        <StatCard label="اجاره و هزینه" value={toman(Number(summary?.rent || 0) + Number(summary?.expenses || 0))} hint={`اجاره ${toman(summary?.rent)}`} icon={Wallet} tone="bg-amber-500/10 text-amber-600 dark:text-amber-300" loading={loading} />
+        <StatCard label="سود خالص" value={toman(summary?.netProfit)} hint="درآمد − پورسانت − اجاره − هزینه" icon={Wallet} loading={loading} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-sm lg:col-span-2">
-          <h2 className="text-sm font-bold">روند درآمد ۱۴ روز اخیر</h2>
-          <div className="mt-4">
-            <RevenueBars data={revenueSeries.map((r) => ({ label: fa(Number(r.date.slice(8))), value: r.revenue }))} height={180} />
-          </div>
-        </div>
-        <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-sm">
-          <h2 className="text-sm font-bold">سهم خدمات از نوبت‌ها</h2>
-          <div className="mt-4 space-y-3">
-            {services.slice(0, 6).map((s) => (
-              <ShareBar key={s.id} label={s.name} value={done.filter((b) => b.serviceName === s.name).length} total={done.length} />
-            ))}
-          </div>
-        </div>
+        <section className="rounded-2xl border border-border/60 bg-card p-4 shadow-sm lg:col-span-2">
+          <h2 className="text-sm font-bold">درآمد روزانه</h2>
+          <div className="mt-4">{loading ? <div className="h-44 animate-pulse rounded-xl bg-muted" /> : <AreaChart data={revenueSeries} />}</div>
+        </section>
+        <section className="rounded-2xl border border-border/60 bg-card p-4 shadow-sm">
+          <h2 className="text-sm font-bold">درآمد به تفکیک منبع</h2>
+          <div className="mt-4">{loading ? <div className="h-36 animate-pulse rounded-xl bg-muted" /> : <DonutChart data={(data?.bySource || []).filter((row) => row.revenue > 0).map((row) => ({ label: SOURCE_LABEL[row.source] || row.source, value: row.revenue }))} centerLabel="بر اساس درآمد" />}</div>
+        </section>
       </div>
 
-      <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-sm">
-        <h2 className="flex items-center gap-1.5 text-sm font-bold"><Wallet className="h-4 w-4 text-primary" /> تسویه با آرایشگران</h2>
-        <div className="mt-3">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>آرایشگر</TableHead>
-                <TableHead>تعداد نوبت</TableHead>
-                <TableHead>درآمد ناخالص</TableHead>
-                <TableHead>درصد پورسانت</TableHead>
-                <TableHead>سهم آرایشگر</TableHead>
-                <TableHead>مانده قابل پرداخت</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {settlement.map((s) => (
-                <TableRow key={s.name}>
-                  <TableCell className="text-[11px] font-medium">{s.name}</TableCell>
-                  <TableCell className="text-[10px]">{fa(s.count)} نوبت</TableCell>
-                  <TableCell className="text-[10px] font-semibold">{toman(s.gross)}</TableCell>
-                  <TableCell className="text-[10px]">{fa(s.percent)}٪</TableCell>
-                  <TableCell className="text-[10px] text-amber-600">{toman(s.share)}</TableCell>
-                  <TableCell className="text-[10px] font-bold text-emerald-600">{toman(s.net)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="rounded-2xl border border-border/60 bg-card p-4 shadow-sm">
+          <h2 className="text-sm font-bold">درآمد هر خدمت</h2>
+          <div className="mt-4">{loading ? <div className="h-40 animate-pulse rounded-xl bg-muted" /> : <HBarChart data={(data?.byService || []).filter((row) => row.revenue > 0).map((row) => ({ label: row.serviceName, value: row.revenue }))} emptyText="درآمدی برای نمایش نیست." />}</div>
+        </section>
+        <section className="rounded-2xl border border-border/60 bg-card p-4 shadow-sm">
+          <h2 className="text-sm font-bold">درآمد هر آرایشگر</h2>
+          <div className="mt-4">{loading ? <div className="h-40 animate-pulse rounded-xl bg-muted" /> : <HBarChart data={barberRows.map((row) => ({ label: row.name, value: row.revenue }))} emptyText="درآمدی برای نمایش نیست." />}</div>
+        </section>
       </div>
 
-      <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-sm">
-        <h2 className="text-sm font-bold">جزئیات نوبت‌های انجام‌شده</h2>
-        <div className="mt-3">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>کد</TableHead>
-                <TableHead>تاریخ</TableHead>
-                <TableHead>ساعت</TableHead>
-                <TableHead>خدمت</TableHead>
-                <TableHead>آرایشگر</TableHead>
-                <TableHead>مبلغ</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {done.slice(0, 10).map((b) => (
-                <TableRow key={b.id}>
-                  <TableCell className="font-mono text-[10px] text-muted-foreground">{b.code}</TableCell>
-                  <TableCell className="text-[9px]">{formatJalali(b.date, { withYear: false })}</TableCell>
-                  <TableCell className="text-[9px]">{fa(minutesToTime(b.startMin))}</TableCell>
-                  <TableCell className="text-[10px]">{b.serviceName}</TableCell>
-                  <TableCell className="text-[10px]">{b.barberName}</TableCell>
-                  <TableCell className="text-[10px] font-semibold">{toman(Math.max(0, b.priceToman - b.discountToman))}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      </div>
+      <section className="overflow-x-auto rounded-2xl border border-border/60 bg-card p-4 shadow-sm">
+        <h2 className="text-sm font-bold">تسویه با آرایشگران</h2>
+        {barberRows.length === 0 ? <p className="mt-4 rounded-xl border border-dashed border-border px-4 py-8 text-center text-xs text-muted-foreground">در این بازه تسویه‌ای ثبت نشده است.</p> : (
+          <table className="mt-3 w-full text-right text-[11px]">
+            <thead className="text-muted-foreground"><tr className="border-b border-border/60"><th className="px-2 py-2 font-medium">آرایشگر</th><th className="px-2 py-2 font-medium">درآمد</th><th className="px-2 py-2 font-medium">پورسانت</th><th className="px-2 py-2 font-medium">سهم سالن</th></tr></thead>
+            <tbody>{barberRows.map((row) => (
+              <tr key={row.name} className="border-b border-border/40 last:border-0">
+                <td className="px-2 py-2.5 font-medium">{row.name}</td>
+                <td className="px-2 py-2.5 tabular-nums">{toman(row.revenue)}</td>
+                <td className="px-2 py-2.5 tabular-nums text-amber-600 dark:text-amber-300">{toman(row.commission)}</td>
+                <td className="px-2 py-2.5 font-semibold tabular-nums text-emerald-600 dark:text-emerald-300">{toman(row.revenue - row.commission)}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        )}
+        <p className="mt-3 text-[10px] text-muted-foreground">{data ? `${fa(data.finance.ledger.length)} گردش مالی در این بازه` : ""}</p>
+      </section>
     </div>
   );
 }

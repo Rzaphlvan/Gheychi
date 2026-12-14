@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CalendarDays, Check, Clock3, Copy, Minus, Plus, Save, Store, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SHOP } from "@/lib/data";
+import { JalaliDateTimePicker } from "@/components/admin/JalaliDateTimePicker";
 
 const WEEKDAYS = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];
 type Interval = { startMin: number; endMin: number };
@@ -31,7 +32,7 @@ export default function SettingsPage() {
       setSalonId(requestedSalonId);
       return () => { cancelled = true; };
     }
-    const token = localStorage.getItem("gheychi_session") || "";
+    const token = localStorage.getItem("tiyma_session") || "";
     setLoadingHours(true);
     fetch(`/api/v1/schedule${salonId ? `?salonId=${encodeURIComponent(salonId)}` : ""}`, { headers: { Authorization: `Bearer ${token}`, ...(salonId ? { "x-salon-id": salonId } : {}) } })
       .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "بارگیری ساعت کاری انجام نشد."); return data; })
@@ -58,7 +59,7 @@ export default function SettingsPage() {
   async function saveHours() {
     setSavingHours(true); setError("");
     try {
-      const token = localStorage.getItem("gheychi_session") || "";
+      const token = localStorage.getItem("tiyma_session") || "";
       const response = await fetch("/api/v1/schedule", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(salonId ? { "x-salon-id": salonId } : {}) },
@@ -145,11 +146,11 @@ export default function SettingsPage() {
                   </div>
                   {day.open && <div className="mt-3 space-y-2 border-r-2 border-primary/20 pr-3 sm:pr-5">
                     {day.intervals.map((interval, intervalIndex) => (
-                      <div key={`${dayIndex}-${intervalIndex}`} className="grid grid-cols-[1fr_auto_1fr_auto] items-center gap-2 rounded-lg bg-muted/40 p-2 sm:max-w-xl">
-                        <label className="space-y-1 text-xs text-muted-foreground"><span>شروع</span><input aria-label={`${WEEKDAYS[dayIndex]} بازه ${intervalIndex + 1} شروع`} type="time" value={toTime(interval.startMin)} onChange={(event) => updateInterval(dayIndex, intervalIndex, "startMin", event.target.value)} className="h-10 w-full min-w-0 rounded-lg border border-border bg-card px-2 text-sm text-foreground" /></label>
-                        <span className="mt-5 text-xs text-muted-foreground">تا</span>
-                        <label className="space-y-1 text-xs text-muted-foreground"><span>پایان</span><input aria-label={`${WEEKDAYS[dayIndex]} بازه ${intervalIndex + 1} پایان`} type="time" value={toTime(interval.endMin)} onChange={(event) => updateInterval(dayIndex, intervalIndex, "endMin", event.target.value)} className="h-10 w-full min-w-0 rounded-lg border border-border bg-card px-2 text-sm text-foreground" /></label>
-                        <button type="button" aria-label="حذف بازه" onClick={() => removeInterval(dayIndex, intervalIndex)} className="mt-5 flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><X className="h-4 w-4" /></button>
+                      <div key={`${dayIndex}-${intervalIndex}`} className="grid grid-cols-1 items-end gap-2 rounded-lg bg-muted/40 p-2 sm:max-w-xl sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto]">
+                        <div className="space-y-1 text-xs text-muted-foreground"><span className="block">شروع</span><JalaliDateTimePicker mode="time" time={toTime(interval.startMin)} timeLabel={`${WEEKDAYS[dayIndex]}، بازه ${intervalIndex + 1}، شروع`} onTimeChange={(value) => { if (value) updateInterval(dayIndex, intervalIndex, "startMin", value); }} /></div>
+                        <span className="hidden text-xs text-muted-foreground sm:mt-5 sm:block">تا</span>
+                        <div className="space-y-1 text-xs text-muted-foreground"><span className="block">پایان</span><JalaliDateTimePicker mode="time" time={toTime(interval.endMin)} timeLabel={`${WEEKDAYS[dayIndex]}، بازه ${intervalIndex + 1}، پایان`} onTimeChange={(value) => { if (value) updateInterval(dayIndex, intervalIndex, "endMin", value); }} /></div>
+                        <button type="button" aria-label="حذف بازه" onClick={() => removeInterval(dayIndex, intervalIndex)} className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:mt-5"><X className="h-4 w-4" /></button>
                       </div>
                     ))}
                     {day.intervals.length > 1 && <p className="flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400"><Clock3 className="h-3.5 w-3.5" />فاصلهٔ بین بازه‌ها برای استراحت و رزرو نشدن است.</p>}

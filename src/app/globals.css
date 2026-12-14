@@ -2,54 +2,178 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  /* ── قیچی · "tonic & brass" palette ────────────────────────────
-     Light: porcelain paper · tonic-green ink · brass accent
-     Dark : green-black leather · sage cards · lit brass            */
+/* ─────────────────────────────────────────────────────────────
+   TIYMA · Apple-inspired design tokens
+   Neutral system surfaces, continuous corner radii, soft depth,
+   and the official blue → violet → magenta brand ribbon.
+   Light: #F5F5F7 page · #FFFFFF cards · #1D1D1F labels
+   Dark : #000000 page · #1C1C1E cards · #F5F5F7 labels
+   ───────────────────────────────────────────────────────────── */
 
+@layer base {
   :root {
-    --background: 135 8% 95%;
-    --foreground: 160 22% 10%;
+    --background: 240 9% 97%;
+    --foreground: 240 5% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 160 22% 10%;
+    --card-foreground: 240 5% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 160 22% 10%;
-    --primary: 160 40% 22%;
+    --popover-foreground: 240 5% 10%;
+    --primary: 249 100% 58%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 140 10% 90%;
-    --secondary-foreground: 160 20% 16%;
-    --muted: 140 8% 91%;
-    --muted-foreground: 150 6% 38%;
-    --accent: 38 52% 88%;
-    --accent-foreground: 32 40% 18%;
-    --destructive: 356 62% 42%;
+    --secondary: 240 6% 93%;
+    --secondary-foreground: 240 5% 15%;
+    --muted: 240 6% 94%;
+    --muted-foreground: 240 4% 43%;
+    --accent: 255 100% 97%;
+    --accent-foreground: 255 62% 30%;
+    --destructive: 356 68% 48%;
     --destructive-foreground: 0 0% 100%;
-    --border: 140 8% 86%;
-    --input: 140 8% 82%;
-    --ring: 160 36% 30%;
-    --radius: 0.75rem;
+    --border: 240 6% 88%;
+    --input: 240 6% 85%;
+    --ring: 250 95% 62%;
+    --radius: 1rem;
+
+    /* Continuous-radius scale (Apple-ish) */
+    --r-xs: 0.5rem;
+    --r-sm: 0.625rem;
+    --r-md: 0.75rem;
+    --r-lg: 0.875rem;
+    --r-xl: 1rem;
+    --r-2xl: 1.25rem;
+    --r-3xl: 1.5rem;
+    --r-4xl: 2rem;
+
+    --glass: 255 100% 100%;
+    --glass-alpha: 0.72;
+    --elev-1: 0 1px 2px rgba(20, 22, 79, 0.04), 0 8px 24px -14px rgba(20, 22, 79, 0.16);
+    --elev-2: 0 2px 6px rgba(20, 22, 79, 0.05), 0 22px 48px -24px rgba(20, 22, 79, 0.24);
+    --elev-3: 0 6px 16px rgba(20, 22, 79, 0.06), 0 48px 96px -42px rgba(20, 22, 79, 0.34);
+    --brand-ink: #14164f;
+    --brand-brass: 258 100% 58%;
+    --brand-soft: 258 100% 95%;
+    --brand-deep: 261 80% 40%;
+    --brand-light: 257 100% 85%;
+    --brand-blue: 241 100% 59%;
+    --brand-magenta: 313 100% 65%;
+    --hairline: rgba(60, 60, 67, 0.13);
   }
 
   .dark {
-    --background: 160 14% 8%;
-    --foreground: 140 10% 92%;
-    --card: 158 12% 12%;
-    --card-foreground: 140 10% 92%;
-    --popover: 158 12% 12%;
-    --popover-foreground: 140 10% 92%;
-    --primary: 38 62% 58%;
-    --primary-foreground: 160 20% 8%;
-    --secondary: 155 10% 18%;
-    --secondary-foreground: 140 10% 88%;
-    --muted: 155 10% 17%;
-    --muted-foreground: 145 6% 62%;
-    --accent: 38 40% 22%;
-    --accent-foreground: 38 65% 78%;
-    --destructive: 356 60% 52%;
+    --background: 240 5% 4%;
+    --foreground: 240 8% 96%;
+    --card: 240 4% 11%;
+    --card-foreground: 240 8% 96%;
+    --popover: 240 4% 12%;
+    --popover-foreground: 240 8% 96%;
+    --primary: 256 100% 77%;
+    --primary-foreground: 250 60% 9%;
+    --secondary: 240 4% 16%;
+    --secondary-foreground: 240 8% 92%;
+    --muted: 240 4% 15%;
+    --muted-foreground: 240 5% 64%;
+    --accent: 255 38% 20%;
+    --accent-foreground: 255 90% 86%;
+    --destructive: 356 66% 58%;
     --destructive-foreground: 0 0% 100%;
-    --border: 155 8% 21%;
-    --input: 155 8% 25%;
-    --ring: 38 55% 55%;
+    --border: 240 4% 19%;
+    --input: 240 4% 23%;
+    --ring: 256 100% 76%;
+
+    --glass: 240 5% 9%;
+    --glass-alpha: 0.68;
+    --elev-1: 0 1px 2px rgba(0, 0, 0, 0.45), 0 10px 26px -14px rgba(0, 0, 0, 0.65);
+    --elev-2: 0 2px 8px rgba(0, 0, 0, 0.5), 0 28px 54px -26px rgba(0, 0, 0, 0.75);
+    --elev-3: 0 8px 18px rgba(0, 0, 0, 0.55), 0 54px 100px -44px rgba(0, 0, 0, 0.9);
+    --brand-ink: #eef0ff;
+    --brand-brass: 257 100% 85%;
+    --brand-soft: 258 38% 22%;
+    --brand-deep: 257 100% 74%;
+    --brand-light: 257 100% 85%;
+    --hairline: rgba(84, 84, 88, 0.42);
+  }
+
+  /* ── Accent palettes ──────────────────────────────────────────
+     The owner picks one brand colour. Every primary surface, ring and
+     brand accent token reads from these values, so the whole product
+     repaints at once. "violet" is the default and needs no override. */
+  :root[data-accent="blue"] {
+    --primary: 221 83% 53%;
+    --ring: 221 83% 60%;
+    --accent: 219 100% 95%;
+    --accent-foreground: 224 71% 30%;
+    --brand-brass: 221 83% 53%;
+    --brand-soft: 219 100% 95%;
+    --brand-deep: 224 71% 40%;
+    --brand-light: 219 100% 83%;
+  }
+  .dark[data-accent="blue"] {
+    --primary: 216 100% 74%;
+    --primary-foreground: 222 60% 9%;
+    --ring: 216 100% 72%;
+    --accent: 220 45% 22%;
+    --accent-foreground: 216 100% 88%;
+    --brand-brass: 219 100% 83%;
+    --brand-light: 219 100% 83%;
+  }
+
+  :root[data-accent="green"] {
+    --primary: 160 84% 34%;
+    --ring: 160 84% 42%;
+    --accent: 156 63% 92%;
+    --accent-foreground: 161 91% 22%;
+    --brand-brass: 160 84% 34%;
+    --brand-soft: 156 63% 92%;
+    --brand-deep: 161 91% 22%;
+    --brand-light: 159 60% 73%;
+  }
+  .dark[data-accent="green"] {
+    --primary: 159 65% 62%;
+    --primary-foreground: 160 60% 8%;
+    --ring: 159 65% 60%;
+    --accent: 160 35% 18%;
+    --accent-foreground: 159 80% 84%;
+    --brand-brass: 159 60% 73%;
+    --brand-light: 159 60% 73%;
+  }
+
+  :root[data-accent="orange"] {
+    --primary: 26 93% 48%;
+    --ring: 26 93% 56%;
+    --accent: 30 100% 93%;
+    --accent-foreground: 26 94% 28%;
+    --brand-brass: 26 93% 48%;
+    --brand-soft: 30 100% 93%;
+    --brand-deep: 26 94% 34%;
+    --brand-light: 29 100% 79%;
+  }
+  .dark[data-accent="orange"] {
+    --primary: 28 100% 68%;
+    --primary-foreground: 26 70% 9%;
+    --ring: 28 100% 66%;
+    --accent: 26 40% 20%;
+    --accent-foreground: 32 100% 86%;
+    --brand-brass: 29 100% 79%;
+    --brand-light: 29 100% 79%;
+  }
+
+  :root[data-accent="rose"] {
+    --primary: 333 77% 50%;
+    --ring: 333 77% 58%;
+    --accent: 330 100% 94%;
+    --accent-foreground: 333 79% 30%;
+    --brand-brass: 333 77% 50%;
+    --brand-soft: 330 100% 94%;
+    --brand-deep: 333 79% 34%;
+    --brand-light: 335 100% 85%;
+  }
+  .dark[data-accent="rose"] {
+    --primary: 333 85% 72%;
+    --primary-foreground: 333 60% 9%;
+    --ring: 333 85% 70%;
+    --accent: 333 35% 20%;
+    --accent-foreground: 333 100% 88%;
+    --brand-brass: 335 100% 85%;
+    --brand-light: 335 100% 85%;
   }
 
   * {
@@ -59,22 +183,56 @@
   html {
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "ss01";
+    font-feature-settings: "ss01", "cv01";
     text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   ::selection {
-    background: #d9a54c66;
+    background: rgba(122, 43, 255, 0.22);
     color: inherit;
   }
 
   :focus-visible {
     outline: 2px solid hsl(var(--ring));
-    outline-offset: 2px;
+    outline-offset: 3px;
+    border-radius: 0.5rem;
+  }
+
+  /* Slim, Apple-like scrollbars on desktop */
+  @media (pointer: fine) {
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: hsl(var(--muted-foreground) / 0.26);
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background-clip: content-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: hsl(var(--muted-foreground) / 0.44);
+      background-clip: content-box;
+    }
+  }
+
+  /* Native controls inherit the product typeface */
+  button, input, select, textarea {
+    font: inherit;
+  }
+
+  /* Respect iOS safe areas without breaking desktop */
+  @supports (padding: max(0px)) {
+    body {
+      padding-right: env(safe-area-inset-right);
+      padding-left: env(safe-area-inset-left);
+    }
   }
 }
 
@@ -82,57 +240,134 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
 
   /* Persian type rhythm */
   .fa-body { line-height: 1.95; }
-  .fa-display { line-height: 1.55; }
+  .fa-display { line-height: 1.45; }
 
-  /* Admin screens had 8–11px utility text, which is too small for Persian reading. */
-  .admin-content [class~="text-[7px]"],
-  .admin-content [class~="text-[8px]"],
-  .admin-content [class~="text-[9px]"],
-  .admin-content [class~="text-[10px]"],
-  .admin-content [class~="text-[11px]"] {
-    font-size: 0.8125rem !important;
-    line-height: 1.75 !important;
+  /* Apple-ish display hierarchy */
+  .display-hero {
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1.2;
   }
-  .admin-content h1 { font-size: clamp(1.375rem, 2vw, 1.625rem); line-height: 1.5; }
-  .admin-content h2 { font-size: max(1.125rem, 1em); line-height: 1.6; }
+  .display-title {
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1.32;
+  }
 
-  /* surfaces */
+  /* Frosted glass surfaces */
+  .glass {
+    background: hsl(var(--glass) / var(--glass-alpha));
+    -webkit-backdrop-filter: saturate(180%) blur(22px);
+    backdrop-filter: saturate(180%) blur(22px);
+  }
+  .glass-strong {
+    background: hsl(var(--glass) / 0.84);
+    -webkit-backdrop-filter: saturate(180%) blur(32px);
+    backdrop-filter: saturate(180%) blur(32px);
+  }
+
+  /* Hairline separators (1px at any DPR) */
+  .hairline-b { box-shadow: inset 0 -1px 0 var(--hairline); }
+  .hairline-t { box-shadow: inset 0 1px 0 var(--hairline); }
+  .hairline { border-color: var(--hairline); }
+
+  /* Elevation */
+  .elev-1 { box-shadow: var(--elev-1); }
+  .elev-2 { box-shadow: var(--elev-2); }
+  .elev-3 { box-shadow: var(--elev-3); }
+
+  /* Brand gradient text */
+  .text-gradient {
+    background-image: linear-gradient(120deg, var(--brand-ink), hsl(var(--brand-brass)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .dark .text-gradient {
+    background-image: linear-gradient(120deg, #f2f2f7, hsl(var(--brand-brass)));
+  }
+
+  /* Soft ambient brand glow */
+  .ambient-glow {
+    background:
+      radial-gradient(58% 52% at 84% 4%, hsl(282 100% 68% / 0.16), transparent 62%),
+      radial-gradient(48% 48% at 6% 0%, hsl(241 100% 66% / 0.14), transparent 64%);
+  }
+  .dark .ambient-glow {
+    background:
+      radial-gradient(58% 52% at 84% 4%, hsl(282 100% 68% / 0.12), transparent 62%),
+      radial-gradient(48% 48% at 6% 0%, hsl(241 100% 66% / 0.11), transparent 64%);
+  }
+
+  /* Surfaces */
   .surface-hero {
     background-image:
-      radial-gradient(110% 130% at 88% 0%, hsl(var(--accent) / 0.5) 0%, transparent 52%),
+      radial-gradient(110% 130% at 88% 0%, hsl(var(--accent) / 0.48) 0%, transparent 54%),
       linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background)) 100%);
   }
   .dark .surface-hero {
     background-image:
-      radial-gradient(110% 130% at 88% 0%, hsl(38 60% 58% / 0.14) 0%, transparent 52%),
+      radial-gradient(110% 130% at 88% 0%, hsl(276 92% 62% / 0.14) 0%, transparent 54%),
       linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background)) 100%);
   }
   .surface-ink {
-    background-image: linear-gradient(180deg, #1b3229 0%, #14211c 100%);
-    color: #eef2ef;
+    background-image: linear-gradient(180deg, #1d1745 0%, #0d0b1e 100%);
+    color: #efeeff;
   }
   .dark .surface-ink {
-    background-image: linear-gradient(180deg, #101713 0%, #0c120f 100%);
+    background-image: linear-gradient(180deg, #14102b 0%, #07060f 100%);
     border-color: hsl(var(--border));
   }
 
-  /* barber-pole stripe (used once, as a divider) */
+  /* Apple-style segmented control */
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0.25rem;
+    border-radius: 9999px;
+    background: hsl(var(--muted));
+    border: 1px solid hsl(var(--border) / 0.7);
+  }
+  .segmented > * {
+    border-radius: 9999px;
+    transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+  }
+  .segmented > [data-active="true"] {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    box-shadow: 0 6px 16px -10px hsl(var(--primary) / 0.9);
+  }
+
+  /* Content well used by grouped settings lists */
+  .ios-list {
+    overflow: hidden;
+    border-radius: var(--r-2xl);
+    border: 1px solid hsl(var(--border) / 0.7);
+    background: hsl(var(--card));
+  }
+  .ios-list > * + * {
+    border-top: 1px solid var(--hairline);
+  }
+
+  /* barber-pole stripe (used sparingly, as a divider) */
   .pole-stripe {
     background-image: repeating-linear-gradient(
       -45deg,
-      #c8933f 0 10px,
-      #c8933f 10px,
+      #7a2bff 0 10px,
+      #7a2bff 10px,
       transparent 10px,
       transparent 20px,
-      #22503f 20px,
-      #22503f 30px,
+      #2f2bff 20px,
+      #2f2bff 30px,
       transparent 30px,
       transparent 40px
     );
-    opacity: 0.35;
+    opacity: 0.3;
   }
 
   /* appointment ticket: perforated edge */
@@ -152,6 +387,75 @@
     background-image: radial-gradient(currentColor 0.55px, transparent 0.55px);
     background-size: 6px 6px;
     opacity: 0.06;
+  }
+
+  /* Admin screens had 8–11px utility text, which is too small for Persian reading. */
+  .admin-content [class~="text-[7px]"],
+  .admin-content [class~="text-[8px]"],
+  .admin-content [class~="text-[9px]"],
+  .admin-content [class~="text-[10px]"],
+  .admin-content [class~="text-[11px]"] {
+    font-size: 0.8125rem !important;
+    line-height: 1.75 !important;
+  }
+  .admin-content h1 { font-size: clamp(1.5rem, 2.2vw, 1.875rem); line-height: 1.35; letter-spacing: -0.02em; }
+  .admin-content h2 { font-size: max(1.125rem, 1em); line-height: 1.5; letter-spacing: -0.01em; }
+
+  /* Animated aurora background (login and empty states) */
+  .aurora { position: absolute; inset: 0; overflow: hidden; }
+  .aurora-blob {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(64px);
+    opacity: 0.55;
+    will-change: transform;
+  }
+  .dark .aurora-blob { opacity: 0.38; }
+  .aurora-a {
+    width: 34rem; height: 34rem; top: -12rem; right: -8rem;
+    background: hsl(var(--brand-brass) / 0.55);
+    animation: aurora-a 20s ease-in-out infinite alternate;
+  }
+  .aurora-b {
+    width: 28rem; height: 28rem; bottom: -10rem; left: -6rem;
+    background: hsl(var(--brand-blue) / 0.45);
+    animation: aurora-b 26s ease-in-out infinite alternate;
+  }
+  .aurora-c {
+    width: 22rem; height: 22rem; top: 36%; left: 42%;
+    background: hsl(var(--brand-magenta) / 0.3);
+    animation: aurora-c 30s ease-in-out infinite alternate;
+  }
+  .aurora-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, hsl(var(--border) / 0.55) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border) / 0.55) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(62% 58% at 50% 38%, #000 0%, transparent 100%);
+    mask-image: radial-gradient(62% 58% at 50% 38%, #000 0%, transparent 100%);
+    opacity: 0.45;
+  }
+
+  @keyframes aurora-a {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(-7%, 9%, 0) scale(1.18); }
+  }
+  @keyframes aurora-b {
+    from { transform: translate3d(0, 0, 0) scale(1.1); }
+    to { transform: translate3d(9%, -7%, 0) scale(0.95); }
+  }
+  @keyframes aurora-c {
+    from { transform: translate3d(0, 0, 0) scale(0.9); }
+    to { transform: translate3d(-12%, -10%, 0) scale(1.2); }
+  }
+
+  /* Page entrance */
+  .appear { animation: appear 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+
+  @keyframes appear {
+    from { opacity: 0; transform: translateY(10px) scale(0.995); }
+    to { opacity: 1; transform: none; }
   }
 }
 

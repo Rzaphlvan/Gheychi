@@ -1,0 +1,4 @@
+---
+deployment:
+  tasks:
+    - /bin/bash -lc "source /home/tiymair1/nodevenv/tiyma-app/22/bin/activate && cd /home/tiymair1/tiyma-app && npm install --include=dev && npm run build && mkdir -p tmp && touch tmp/restart.txt"

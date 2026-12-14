@@ -1,42 +1,47 @@
 import { db } from "@/lib/platform-db";
-import { ensureBranchScope, getScope, json, log, parseBody, roles, validateDate } from "@/lib/platform-api";
+import { ensureBranchScope, json, log, parseBody, requirePermission, todayTehran, validateDate } from "@/lib/platform-api";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const scope = getScope(request, roles.write);
+  const scope = requirePermission(request, "employee.view");
   if (scope.response) return scope.response;
   const branchId = new URL(request.url).searchParams.get("branchId") || scope.branchId;
   if (branchId && !ensureBranchScope(scope, branchId)) return json({ error: "به این شعبه دسترسی ندارید." }, 403);
-  const contracts = db.prepare(`SELECT c.id,c.barber_id AS barberId,u.name AS barberName,c.branch_id AS branchId,br.name AS branchName,c.model,c.terms_json AS terms,c.valid_from AS validFrom,c.valid_until AS validUntil,c.status,c.previous_contract_id AS previousContractId,c.created_at AS createdAt FROM contracts c JOIN barbers b ON b.id=c.barber_id JOIN users u ON u.id=b.user_id JOIN branches br ON br.id=c.branch_id JOIN salons s ON s.id=b.salon_id WHERE s.organization_id=?${branchId ? " AND c.branch_id=?" : ""} ORDER BY c.created_at DESC`).all(...(branchId ? [scope.orgId, branchId] : [scope.orgId])).map((c: any) => ({ ...c, terms: JSON.parse(c.terms || "{}") }));
+  const ownBarber = scope.user.role === "BARBER" ? scope.barberId : null;
+  const contracts = db.prepare(`SELECT c.id,c.barber_id AS barberId,u.name AS barberName,c.branch_id AS branchId,br.name AS branchName,c.model,c.terms_json AS terms,c.valid_from AS validFrom,c.valid_until AS validUntil,c.status,c.previous_contract_id AS previousContractId,c.created_at AS createdAt FROM contracts c JOIN barbers b ON b.id=c.barber_id JOIN users u ON u.id=b.user_id JOIN branches br ON br.id=c.branch_id JOIN salons s ON s.id=b.salon_id WHERE s.organization_id=?${branchId ? " AND c.branch_id=?" : ""}${ownBarber ? " AND c.barber_id=?" : ""} ORDER BY c.created_at DESC`).all(...[scope.orgId, ...(branchId ? [branchId] : []), ...(ownBarber ? [ownBarber] : [])]).map((c: any) => ({ ...c, terms: JSON.parse(c.terms || "{}") }));
   return json({ contracts });
 }
 
 export async function POST(request: Request) {
-  const scope = getScope(request, roles.write);
+  const scope = requirePermission(request, "employee.edit");
   if (scope.response) return scope.response;
   try {
     const body = await parseBody<any>(request);
     const { barberId, branchId, model, terms = {}, validFrom, validUntil, action } = body;
-    if (!ensureBranchScope(scope, String(branchId || ""))) return json({ error: "به این شعبه دسترسی ندارید." }, 403);
-    const barber = db.prepare(`SELECT b.id FROM barbers b JOIN salons s ON s.id=b.salon_id JOIN branches br ON br.salon_id=s.id WHERE b.id=? AND br.id=? AND s.organization_id=? AND b.salon_id=?`).get(barberId, branchId, scope.orgId, scope.salonId);
-    if (!barber) return json({ error: "آرایشگر یا شعبه معتبر نیست." }, 404);
+    if (!branchId || !ensureBranchScope(scope, String(branchId))) return json({ error: "به این شعبه دسترسی ندارید." }, 403);
+    const barber = db.prepare("SELECT b.id FROM barbers b JOIN branches br ON br.salon_id=b.salon_id WHERE b.id=? AND br.id=? AND b.salon_id=? AND br.salon_id=b.salon_id").get(barberId, branchId, scope.salonId);
+    const belongs = barber && db.prepare("SELECT 1 FROM branches b JOIN salons s ON s.id=b.salon_id WHERE b.id=? AND s.id=? AND s.organization_id=?").get(branchId, scope.salonId, scope.orgId);
+    if (!barber || !belongs) return json({ error: "آرایشگر یا شعبه معتبر نیست." }, 404);
+
     if (action === "end") {
       const id = String(body.contractId || "");
-      const endDate = String(validUntil || new Date().toISOString().slice(0, 10));
+      const endDate = String(validUntil || todayTehran());
       if (!validateDate(endDate)) return json({ error: "تاریخ پایان قرارداد معتبر نیست." }, 400);
       const changed = db.prepare("UPDATE contracts SET status='ENDED',valid_until=? WHERE id=? AND barber_id=? AND branch_id=? AND status='ACTIVE'").run(endDate, id, barberId, branchId);
       if (Number(changed.changes) !== 1) return json({ error: "قرارداد فعال پیدا نشد." }, 404);
       log({ ...scope, branchId }, "END", "contract", id); return json({ ok: true });
     }
+
     const allowed = ["PERCENTAGE", "FIXED_RENT", "HYBRID", "CUSTOM"];
     if (!allowed.includes(model)) return json({ error: "مدل قرارداد معتبر نیست." }, 400);
-    const start = String(validFrom || new Date().toISOString().slice(0, 10));
+    const start = String(validFrom || todayTehran());
     if (!validateDate(start) || (validUntil && (!validateDate(String(validUntil)) || String(validUntil) < start))) return json({ error: "بازه قرارداد معتبر نیست." }, 400);
-    if (validUntil && String(validUntil) < new Date().toISOString().slice(0, 10)) return json({ error: "قرارداد جدید در گذشته پایان نمی‌یابد." }, 400);
+    if (validUntil && String(validUntil) < todayTehran()) return json({ error: "قرارداد جدید در گذشته پایان نمی‌یابد." }, 400);
     const validation = validateTerms(model, terms);
     if (validation) return json({ error: validation }, 400);
+
     db.exec("BEGIN IMMEDIATE");
     try {
       const previous = db.prepare("SELECT id,valid_from AS validFrom FROM contracts WHERE barber_id=? AND branch_id=? AND status='ACTIVE' ORDER BY valid_from DESC LIMIT 1").get(barberId, branchId);
@@ -44,7 +49,7 @@ export async function POST(request: Request) {
       if (previous) db.prepare("UPDATE contracts SET status='RENEWED',valid_until=? WHERE id=?").run(start, previous.id);
       const id = `contract_${crypto.randomUUID()}`;
       db.prepare("INSERT INTO contracts(id,barber_id,branch_id,model,terms_json,valid_from,valid_until,status,previous_contract_id,created_by,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)").run(id, barberId, branchId, model, JSON.stringify(terms), start, validUntil || null, "ACTIVE", previous?.id || null, scope.user.id, new Date().toISOString());
-      log({ ...scope, branchId }, "CREATE", "contract", id, { model, previous: previous?.id || null });
+      log({ ...scope, branchId }, "CREATE", "contract", id, { model });
       db.exec("COMMIT");
       return json({ id, previousContractId: previous?.id || null }, 201);
     } catch (error) { db.exec("ROLLBACK"); throw error; }

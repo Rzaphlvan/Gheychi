@@ -1,16 +1,20 @@
-import type { MetadataRoute } from "next";
+﻿import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "قیچی — نوبت‌دهی سلمانی",
-    short_name: "قیچی",
-    description: "نوبت‌دهی هوشمند سلمانی‌ها و آرایشگاه‌های مردانه",
+    name: "تایما | مدیریت نوبت و کسب‌وکار",
+    short_name: "تایما",
+    description: "تایما پلتفرم رزرو آنلاین و مدیریت نوبت برای کسب‌وکارهای خدماتی است؛ فارسی، راست‌چین و در دسترس از وب و اندروید.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f3f4f2",
-    theme_color: "#22503f",
+    orientation: "portrait",
+    background_color: "#f5f5f7",
+    theme_color: "#2F2BFF",
     lang: "fa",
     dir: "rtl",
-    icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }]
+    categories: ["business", "productivity"],
+    icons: [
+      { src: "/brand/tiyma-logo.png", sizes: "640x640", type: "image/png", purpose: "any" }
+    ]
   };
 }

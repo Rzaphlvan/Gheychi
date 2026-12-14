@@ -8,16 +8,16 @@ plugins {
     id("com.google.protobuf")
 }
 
-val gheychiApiBaseUrl = providers.gradleProperty("gheychiApiBaseUrl").orElse("http://127.0.0.1:3100/").get()
-val gheychiWsUrl = providers.gradleProperty("gheychiWsUrl").orElse("ws://127.0.0.1:8787").get()
+val tiymaApiBaseUrl = providers.gradleProperty("tiymaApiBaseUrl").orElse("http://127.0.0.1:3100/").get()
+val tiymaWsUrl = providers.gradleProperty("tiymaWsUrl").orElse("ws://127.0.0.1:8787").get()
 
 android {
-    namespace = "app.shears.android"
+    namespace = "ir.tiyma.app"
     compileSdk = 34
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "apk.gheychi.app"
+        applicationId = "ir.tiyma.app"
         minSdk = 24
         targetSdk = 34
         versionCode = 1
@@ -25,8 +25,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Data-layer endpoints. The launcher passes device-reachable URLs for USB or emulator.
-        buildConfigField("String", "API_BASE_URL", "\"$gheychiApiBaseUrl\"")
-        buildConfigField("String", "WS_URL", "\"$gheychiWsUrl\"")
+        buildConfigField("String", "API_BASE_URL", "\"$tiymaApiBaseUrl\"")
+        buildConfigField("String", "WS_URL", "\"$tiymaWsUrl\"")
         buildConfigField("String", "GRPC_HOST", "\"127.0.0.1\"")
         buildConfigField("int", "GRPC_PORT", "9090")
     }
@@ -118,7 +118,7 @@ dependencies {
     implementation("io.grpc:grpc-kotlin-stub:1.4.1")
     implementation("io.grpc:grpc-okhttp:1.68.1")
     // grpc-protobuf provides io.grpc.protobuf.ProtoFileDescriptorSupplier etc.
-    // used by the generated GheychiBookingGrpc.java stubs — must be present.
+    // used by the generated TiymaBookingGrpc.java stubs — must be present.
     implementation("io.grpc:grpc-protobuf:1.68.1")
     implementation("io.grpc:grpc-stub:1.68.1")
     // Full protobuf runtime (the generated stubs use descriptors).

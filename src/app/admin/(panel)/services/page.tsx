@@ -1,144 +1,187 @@
 "use client";
 
-import { useState } from "react";
-import { Clock3, Pencil, Plus, Scissors, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Clock3, Pencil, Plus, RefreshCw, Scissors } from "lucide-react";
+import { PageHeader } from "@/components/admin/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { services as seed } from "@/lib/data";
+import { apiGet, apiPost, errorMessage } from "@/lib/api-client";
 import { fa, toman } from "@/lib/utils";
-import type { ServiceDTO } from "@/lib/types";
 
-const CATEGORIES = ["همه", "مو", "ریش", "ترکیبی", "ماساژ"];
+type Service = {
+  id: string; name: string; category: string; durationMin: number;
+  basePrice: number; active: boolean; description: string;
+};
+
+const EMPTY: Service = { id: "", name: "", category: "مو", durationMin: 30, basePrice: 0, active: true, description: "" };
 
 export default function ServicesPage() {
-  const [rows, setRows] = useState<ServiceDTO[]>(seed);
-  const [cat, setCat] = useState("همه");
-  const [editing, setEditing] = useState<ServiceDTO | null>(null);
+  const [rows, setRows] = useState<Service[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("ALL");
+  const [editing, setEditing] = useState<Service | null>(null);
   const [creating, setCreating] = useState(false);
 
-  const filtered = rows.filter((s) => (cat === "همه" ? true : s.category === cat));
-
-  function toggle(id: string) {
-    setRows((prev) => prev.map((s) => (s.id === id ? { ...s, isActive: !s.isActive } : s)));
-  }
-
-  function save(e: React.FormEvent) {
-    e.preventDefault();
-    if (editing) {
-      setRows((prev) => prev.map((s) => (s.id === editing.id ? editing : s)));
-    } else {
-      const id = "s" + (rows.length + 1);
-      setRows((prev) => [...prev, { ...editing!, id }]);
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const data = await apiGet<{ services: Service[] }>("/api/v1/platform");
+      const unique = new Map<string, Service>();
+      for (const row of data.services || []) {
+        if (!unique.has(row.id)) unique.set(row.id, { ...row, basePrice: Number(row.basePrice) });
+      }
+      setRows(Array.from(unique.values()));
+    } catch (reason) {
+      setError(errorMessage(reason, "فهرست خدمات دریافت نشد."));
+    } finally {
+      setLoading(false);
     }
-    setEditing(null);
-    setCreating(false);
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const categories = useMemo(() => Array.from(new Set(rows.map((row) => row.category).filter(Boolean))), [rows]);
+  const filtered = rows
+    .filter((row) => (category === "ALL" ? true : row.category === category))
+    .filter((row) => (query ? row.name.includes(query) || row.category.includes(query) : true));
+
+  async function save(event: React.FormEvent) {
+    event.preventDefault();
+    if (!editing) return;
+    setSaving(true);
+    setError("");
+    try {
+      if (creating) {
+        await apiPost("/api/v1/platform", {
+          type: "service", name: editing.name, category: editing.category,
+          durationMin: editing.durationMin, basePrice: editing.basePrice, description: editing.description
+        });
+      } else {
+        await apiPost("/api/v1/platform", {
+          type: "serviceUpdate", serviceId: editing.id, name: editing.name, category: editing.category,
+          durationMin: editing.durationMin, basePrice: editing.basePrice, active: editing.active, description: editing.description
+        });
+      }
+      setEditing(null);
+      setCreating(false);
+      await load();
+    } catch (reason) {
+      setError(errorMessage(reason, "ذخیره خدمت انجام نشد."));
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
     <div className="space-y-4" dir="rtl">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-black">خدمات</h1>
-          <p className="mt-1 text-[10px] text-muted-foreground">قیمت، مدت و دسته‌بندی خدمات سلمانی را مدیریت کنید.</p>
-        </div>
-        <Button size="sm" onClick={() => { setEditing({ id: "", name: "", category: "مو", durationMin: 30, priceToman: 0, color: "#c2884a", description: "", isActive: true }); setCreating(true); }}>
-          <Plus className="h-3.5 w-3.5" /> خدمت جدید
-        </Button>
+      <PageHeader
+        title="خدمات و قیمت"
+        description="خدمتی که در نوبت‌ها استفاده می‌شود را این‌جا تعریف کنید. نام، مدت و قیمت این صفحه در رزرو واقعی اثر دارد."
+        actions={
+          <>
+            <Button size="sm" variant="outline" onClick={() => void load()} disabled={loading}>
+              <RefreshCw className={loading ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} /> تازه‌سازی
+            </Button>
+            <Button size="sm" onClick={() => { setEditing({ ...EMPTY }); setCreating(true); }}>
+              <Plus className="h-3.5 w-3.5" /> خدمت جدید
+            </Button>
+          </>
+        }
+      />
+
+      {error ? <p role="alert" className="rounded-2xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</p> : null}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="جستجوی نام خدمت…" className="h-9 w-56 text-xs" />
+        <Select value={category} onChange={(event) => setCategory(event.target.value)} className="h-9 w-40 text-xs">
+          <option value="ALL">همه دسته‌ها</option>
+          {categories.map((item) => <option key={item} value={item}>{item}</option>)}
+        </Select>
+        <span className="text-[11px] text-muted-foreground">{fa(filtered.length)} خدمت</span>
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
-        {CATEGORIES.map((c) => (
-          <button
-            key={c}
-            type="button"
-            onClick={() => setCat(c)}
-            className={"rounded-full px-3.5 py-1.5 text-[10px] transition-colors " + (cat === c ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/70")}
-          >
-            {c}
-          </button>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((s) => (
-          <div key={s.id} className={"rounded-2xl border border-border/60 bg-card p-4 shadow-sm transition-opacity " + (!s.isActive && "opacity-50")}>
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-2">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl text-white" style={{ backgroundColor: s.color }}>
-                  <Scissors className="h-4 w-4" />
-                </span>
-                <div>
-                  <h3 className="text-[12px] font-bold">{s.name}</h3>
-                  <Badge variant="outline" className="mt-1">{s.category}</Badge>
+      <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-sm">
+        {loading ? (
+          <div className="space-y-2" aria-busy="true">{[1, 2, 3, 4].map((item) => <div key={item} className="h-12 animate-pulse rounded-xl bg-muted" />)}</div>
+        ) : filtered.length === 0 ? (
+          <p className="py-10 text-center text-sm text-muted-foreground">خدمتی با این فیلتر پیدا نشد.</p>
+        ) : (
+          <div className="divide-y divide-border/50">
+            {filtered.map((row) => (
+              <div key={row.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Scissors className="h-4 w-4" aria-hidden="true" /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-bold">{row.name}</p>
+                  <p className="mt-0.5 flex items-center gap-1 text-[10px] text-muted-foreground">
+                    <Clock3 className="h-3 w-3 shrink-0" aria-hidden="true" /> {fa(row.durationMin)} دقیقه
+                    {row.description ? <span className="truncate">· {row.description}</span> : null}
+                  </p>
+                </div>
+                <span className="shrink-0 text-xs font-semibold tabular-nums">{toman(row.basePrice)}</span>
+                <div className="flex w-full items-center gap-2 sm:w-auto">
+                  <Badge variant="outline">{row.category || "بدون دسته"}</Badge>
+                  <Badge variant={row.active ? "success" : "secondary"}>{row.active ? "فعال" : "غیرفعال"}</Badge>
+                  <Button size="sm" variant="outline" className="mr-auto h-8 px-3 text-[10px] sm:mr-0" onClick={() => { setEditing({ ...row }); setCreating(false); }}>
+                    <Pencil className="h-3 w-3" /> ویرایش
+                  </Button>
                 </div>
               </div>
-              <button type="button" onClick={() => toggle(s.id)} className={"h-5 w-9 rounded-full p-0.5 transition-colors " + (s.isActive ? "bg-emerald-400" : "bg-neutral-300")} aria-label="فعال/غیرفعال">
-                <span className={"block h-4 w-4 rounded-full bg-card transition-transform " + (s.isActive ? "translate-x-0" : "-translate-x-4")} />
-              </button>
-            </div>
-            <p className="mt-2 line-clamp-2 text-[9px] leading-5 text-muted-foreground">{s.description}</p>
-            <div className="mt-3 flex items-center justify-between border-t border-border/50 pt-3">
-              <div>
-                <div className="text-[11px] font-bold">{toman(s.priceToman)}</div>
-                <div className="mt-0.5 flex items-center gap-1 text-[8px] text-muted-foreground"><Clock3 className="h-2.5 w-2.5" /> {fa(s.durationMin)} دقیقه</div>
-              </div>
-              <div className="flex gap-1">
-                <Button size="sm" variant="outline" className="h-7 px-2 text-[9px]" onClick={() => { setEditing(s); setCreating(false); }}>
-                  <Pencil className="h-3 w-3" /> ویرایش
-                </Button>
-                <Button size="sm" variant="ghost" className="h-7 px-2 text-[9px] text-rose-500" onClick={() => setRows((prev) => prev.filter((x) => x.id !== s.id))}>
-                  <Trash2 className="h-3 w-3" />
-                </Button>
-              </div>
-            </div>
+            ))}
           </div>
-        ))}
+        )}
       </div>
 
-      <Dialog open={!!editing} onClose={() => setEditing(null)}>
-        <DialogHeader>
-          <DialogTitle>{creating ? "خدمت جدید" : "ویرایش خدمت"}</DialogTitle>
-          <DialogDescription>اطلاعات خدمت را ویرایش کنید.</DialogDescription>
-        </DialogHeader>
-        {editing && (
-          <form onSubmit={save} className="space-y-3">
-            <div>
-              <label className="mb-1 block text-[10px] text-muted-foreground">نام خدمت</label>
-              <Input required value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="mb-1 block text-[10px] text-muted-foreground">دسته‌بندی</label>
-                <Select value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })}>
-                  {CATEGORIES.filter((c) => c !== "همه").map((c) => <option key={c} value={c}>{c}</option>)}
-                </Select>
+      <Dialog open={editing !== null} onClose={() => { if (!saving) { setEditing(null); setCreating(false); } }}>
+        {editing ? (
+          <>
+            <DialogHeader>
+              <DialogTitle>{creating ? "خدمت جدید" : "ویرایش خدمت"}</DialogTitle>
+              <DialogDescription>این اطلاعات در فهرست رزرو به مشتری نشان داده می‌شود.</DialogDescription>
+            </DialogHeader>
+            <form onSubmit={save} className="space-y-3">
+              <label className="block space-y-1 text-xs text-muted-foreground">
+                <span>نام خدمت</span>
+                <Input required minLength={2} value={editing.name} onChange={(event) => setEditing({ ...editing, name: event.target.value })} />
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block space-y-1 text-xs text-muted-foreground">
+                  <span>دسته‌بندی</span>
+                  <Input value={editing.category} onChange={(event) => setEditing({ ...editing, category: event.target.value })} />
+                </label>
+                <label className="block space-y-1 text-xs text-muted-foreground">
+                  <span>مدت (دقیقه)</span>
+                  <Input type="number" min={5} max={600} required value={editing.durationMin} onChange={(event) => setEditing({ ...editing, durationMin: Number(event.target.value) })} />
+                </label>
               </div>
-              <div>
-                <label className="mb-1 block text-[10px] text-muted-foreground">رنگ</label>
-                <Input type="color" value={editing.color} onChange={(e) => setEditing({ ...editing, color: e.target.value })} className="h-11 p-1" />
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block space-y-1 text-xs text-muted-foreground">
+                  <span>قیمت پایه (تومان)</span>
+                  <Input type="number" min={0} required value={editing.basePrice} onChange={(event) => setEditing({ ...editing, basePrice: Number(event.target.value) })} />
+                </label>
+                <label className="block space-y-1 text-xs text-muted-foreground">
+                  <span>وضعیت</span>
+                  <Select value={editing.active ? "1" : "0"} onChange={(event) => setEditing({ ...editing, active: event.target.value === "1" })}>
+                    <option value="1">فعال</option>
+                    <option value="0">غیرفعال</option>
+                  </Select>
+                </label>
               </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="mb-1 block text-[10px] text-muted-foreground">قیمت (تومان)</label>
-                <Input type="number" required value={editing.priceToman} onChange={(e) => setEditing({ ...editing, priceToman: Number(e.target.value) })} />
-              </div>
-              <div>
-                <label className="mb-1 block text-[10px] text-muted-foreground">مدت (دقیقه)</label>
-                <Input type="number" required value={editing.durationMin} onChange={(e) => setEditing({ ...editing, durationMin: Number(e.target.value) })} />
-              </div>
-            </div>
-            <div>
-              <label className="mb-1 block text-[10px] text-muted-foreground">توضیحات</label>
-              <Textarea value={editing.description ?? ""} onChange={(e) => setEditing({ ...editing, description: e.target.value })} />
-            </div>
-            <Button type="submit" className="w-full">ذخیره</Button>
-          </form>
-        )}
+              <label className="block space-y-1 text-xs text-muted-foreground">
+                <span>توضیح (اختیاری)</span>
+                <Textarea value={editing.description} onChange={(event) => setEditing({ ...editing, description: event.target.value })} />
+              </label>
+              <Button type="submit" className="w-full" disabled={saving}>{saving ? "در حال ذخیره…" : "ذخیره"}</Button>
+            </form>
+          </>
+        ) : null}
       </Dialog>
     </div>
   );

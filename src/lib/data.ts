@@ -1,4 +1,4 @@
-// Mock data layer for Gheychi (قیچی) — replace with Prisma/DB in production.
+// Mock data layer for Tiyma (تایما) — replace with Prisma/DB in production.
 import { addDaysIso, todayIso } from "@/lib/utils";
 import type {
   AuditDTO, BarberDTO, BookingDTO, BranchDTO, CouponDTO, CustomerDTO,
@@ -8,9 +8,9 @@ import type {
 const T = todayIso();
 
 export const SHOP = {
-  name: "قیچی",
-  latin: "Gheychi",
-  domain: "gheychi.app",
+  name: "تایما",
+  latin: "Tiyma",
+  domain: "tiyma.ir",
   tagline: "نوبت‌دهی هوشمند سلمانی‌ها",
   description: "پلتفرم نوبت‌دهی، مدیریت صندلی و باشگاه مشتریان برای سلمانی‌های ایران"
 };
@@ -18,9 +18,9 @@ export const SHOP = {
 export const ADMIN = { name: "رضا کریمی", role: "OWNER" };
 
 export const branches: BranchDTO[] = [
-  { id: "b1", name: "قیچی سعادت‌آباد", address: "تهران، سعادت‌آباد، خیابان علامه شمالی", phone: "021-22345678", chairs: 6, revenue30d: 482_000_000, isOpen: true },
-  { id: "b2", name: "قیچی ونک", address: "تهران، ونک، خیابان ملاصدرا", phone: "021-88776655", chairs: 4, revenue30d: 315_500_000, isOpen: true },
-  { id: "b3", name: "قیچی اصفهان", address: "اصفهان، خیابان چهارباغ بالا", phone: "031-32224455", chairs: 5, revenue30d: 240_800_000, isOpen: false }
+  { id: "b1", name: "تایما سعادت‌آباد", address: "تهران، سعادت‌آباد، خیابان علامه شمالی", phone: "021-22345678", chairs: 6, revenue30d: 482_000_000, isOpen: true },
+  { id: "b2", name: "تایما ونک", address: "تهران، ونک، خیابان ملاصدرا", phone: "021-88776655", chairs: 4, revenue30d: 315_500_000, isOpen: true },
+  { id: "b3", name: "تایما اصفهان", address: "اصفهان، خیابان چهارباغ بالا", phone: "031-32224455", chairs: 5, revenue30d: 240_800_000, isOpen: false }
 ];
 
 export const services: ServiceDTO[] = [

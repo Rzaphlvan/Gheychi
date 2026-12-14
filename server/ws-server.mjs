@@ -1,12 +1,12 @@
 /**
- * Gheychi realtime server — WebSocket endpoint for the Android app.
+ * Tiyma realtime server — WebSocket endpoint for the Android app.
  *
  * Run:  npm run ws        (ws://localhost:8787)
  *
  * Protocol (JSON text frames):
  *   →  {"type":"subscribe","branchId":"b1"}
  *   →  {"type":"ping"}
- *   ←  {"type":"welcome","shop":"قیچی","time":...}
+ *   ←  {"type":"welcome","shop":"تایما","time":...}
  *   ←  {"type":"booking.created"|"booking.updated"|"booking.canceled", payload}
  *   ←  {"type":"pong"}
  */
@@ -23,7 +23,7 @@ function broadcast(msg) {
 }
 
 wss.on("connection", (ws) => {
-  ws.send(JSON.stringify({ type: "welcome", shop: "قیچی", time: Date.now() }));
+  ws.send(JSON.stringify({ type: "welcome", shop: "تایما", time: Date.now() }));
 
   ws.on("message", (raw) => {
     let msg;
@@ -55,4 +55,4 @@ setInterval(() => {
   demoIdx += 1;
 }, 45_000);
 
-console.log(`[gheychi-ws] WebSocket server on ws://localhost:${PORT}`);
+console.log(`[tiyma-ws] WebSocket server on ws://localhost:${PORT}`);
