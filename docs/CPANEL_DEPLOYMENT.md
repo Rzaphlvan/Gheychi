@@ -5,6 +5,27 @@ The app needs Node.js 22.13 or newer because it uses the built-in `node:sqlite`
 module. Confirm that version is available in **Setup Node.js App** before
 creating the application.
 
+## Install from a ZIP instead of Git
+
+1. In cPanel **File Manager**, open the account's home directory (one level
+   above `www`/`public_html`) and create `tiyma-app`.
+2. Upload `Tiyma-cpanel.zip` into `tiyma-app` and choose **Extract** there. The
+   ZIP contains the project files at its root, so `package.json` and `app.js`
+   should be directly inside `tiyma-app`.
+3. Continue with **Create the Node.js application** below.
+
+Do not extract into `www`. ZIP installs do not have a Git checkout, so the
+`.cpanel.yml` task is not used. After creating the Node app, activate the
+virtual environment using the command shown in Setup Node.js App, then run:
+
+```sh
+cd /home/tiymair1/tiyma-app
+npm install --include=dev
+npm run build
+```
+
+Finally, use the app's **Restart** button in Setup Node.js App.
+
 ## 1. Let cPanel read the GitHub repository
 
 The cPanel key is for **reading** the private GitHub repository. The public key
@@ -55,9 +76,10 @@ Manager or Terminal. This keeps the live database outside the Git checkout.
 
 ## 3. Build and start
 
-The repository includes `.cpanel.yml` for cPanel's deployment action. Its
-deployment task activates the Node 22 environment, installs locked project
-dependencies, builds Next.js, and asks Passenger to restart the app.
+For Git installs, the repository includes `.cpanel.yml` for cPanel's deployment
+action. Its task activates the Node 22 environment, installs project
+dependencies, builds Next.js, and asks Passenger to restart the app. For ZIP
+installs, use the Terminal commands above and the **Restart** button instead.
 
 For the first deployment, use **Git Version Control → Manage → Pull or Deploy →
 Deploy HEAD Commit**. If the task fails because the Node environment path on
